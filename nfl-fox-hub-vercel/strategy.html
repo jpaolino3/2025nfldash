@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Strategy · NFL on FOX Intelligence Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shared.css">
+
+<style>
+/* ─────────────────────────────────────────────────────
+   PERFORMANCE NOTES
+   • backdrop-filter ONLY on .topbar (one fixed element)
+   • All scroll-content cards use solid rgba backgrounds
+   • Reveals use CSS transitions on .visible class, not @keyframes
+   • Background layers use will-change + translateZ(0) for compositing
+   • No scroll event listeners — IntersectionObserver only
+   • @media prefers-reduced-motion respected
+───────────────────────────────────────────────────── */
+
+:root {
+  --bg:       #06060c;
+  --panel:    rgba(12,12,22,0.92);
+  --panel2:   rgba(18,18,32,0.88);
+  --row-alt:  rgba(255,255,255,0.025);
+  --border:   rgba(255,255,255,0.07);
+  --border-hi:rgba(255,255,255,0.14);
+  --gold:     #FFD100;
+  --gold-dim: rgba(255,209,0,0.10);
+  --red:      #ff3b30;
+  --red-dim:  rgba(255,59,48,0.10);
+  --green:    #22c55e;
+  --green-dim:rgba(34,197,94,0.10);
+  --amber:    #ff9f0a;
+  --amber-dim:rgba(255,159,10,0.10);
+  --blue:     #007aff;
+  --blue-dim: rgba(0,122,255,0.10);
+  --text:     #eeeef8;
+  --text2:    #b0b0d0;
+  --text3:    #7878a8;
+  --ig:       #e1306c;
+  --tt:       #5de6ee;
+  --yt:       #ff4444;
+}
+
+*,*::before,*::after { box-sizing: border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+a    { text-decoration: none; color: inherit; }
+img  { display: block; max-width: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  /* Promote body stacking context for compositing */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── BACKGROUND (composited layer, no repaints) ── */
+.bg-static {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* GPU layer */
+  will-change: transform;
+  transform: translateZ(0);
+}
+.bg-texture {
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/images/GenericBG_003.png');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.10;
+}
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, transparent 30%, rgba(6,6,12,0.92) 80%);
+}
+.bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  /* Each glow on its own layer */
+  transform: translateZ(0);
+}
+.bg-glow-1 {
+  width: 50vw; height: 50vw;
+  top: -10vh; left: -10vw;
+  background: radial-gradient(circle, rgba(255,209,0,0.045) 0%, transparent 70%);
+  animation: glowDrift1 24s ease-in-out infinite alternate;
+}
+.bg-glow-2 {
+  width: 40vw; height: 40vw;
+  bottom: -10vh; right: -8vw;
+  background: radial-gradient(circle, rgba(0,122,255,0.05) 0%, transparent 70%);
+  animation: glowDrift2 30s ease-in-out infinite alternate;
+}
+
+@keyframes glowDrift1 { to { transform: translateZ(0) translate(30px,20px); } }
+@keyframes glowDrift2 { to { transform: translateZ(0) translate(-20px,-15px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-glow, .bg-glow-1, .bg-glow-2 { animation: none; }
+}
+
+/* ── TOPBAR — only element with backdrop-filter ── */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  background: rgba(6,6,12,0.88);
+  border-bottom: 1px solid var(--border);
+  /* Backdrop-filter ONLY here */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 100;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.brand-icon { width: 34px; height: 34px; border-radius: 7px; object-fit: contain; }
+.brand-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text2); line-height:1.6; }
+.brand-label strong { display:block; color:var(--text); font-size:11px; letter-spacing:0.10em; }
+.nav-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.nav-crumb a { color:var(--text2); transition:color .15s; }
+.nav-crumb a:hover { color:var(--text); }
+.nav-crumb .current { color:var(--gold); }
+.topbar-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(34,197,94,0.08);
+  border: 1px solid rgba(34,197,94,0.18);
+  border-radius: 100px;
+  padding: 4px 12px 4px 9px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--green); box-shadow:0 0 7px var(--green);
+  animation: blink 2.2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── PAGE WRAPPER ─────────────────────────────── */
+.page-wrap {
+  position: relative;
+  z-index: 1;
+  padding-top: 64px;
+  /* Isolate stacking context */
+  isolation: isolate;
+}
+
+/* ── REVEAL SYSTEM — transitions only, no keyframes ─
+   Much lower GPU cost than @keyframes on many elements */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  transition-delay: var(--delay, 0s);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity:1; transform:none; transition:none; }
+}
+
+/* ── SHARED SECTION ANATOMY ───────────────────── */
+.section {
+  padding: 52px 60px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.section-last { border-bottom: none; }
+
+.s-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.s-eyebrow-bar {
+  width: 28px; height: 2px;
+  background: var(--accent, var(--gold));
+  border-radius: 1px;
+}
+.s-eyebrow-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent, var(--gold));
+}
+.s-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(120px, 14vw, 200px);
+  line-height: 1;
+  color: rgba(255,255,255,0.018);
+  position: absolute;
+  right: 48px;
+  top: 40px;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.02em;
+}
+.s-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(36px, 4.5vw, 62px);
+  letter-spacing: 0.03em;
+  line-height: 0.94;
+  margin-bottom: 18px;
+}
+.s-title em { font-style:normal; color:var(--accent, var(--gold)); }
+.s-intro {
+  font-size: 15px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.75;
+  max-width: 580px;
+  margin-bottom: 20px;
+}
+
+/* ── SOLID CARD (no blur — performance safe) ──── */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.25s ease;
+}
+.card:hover { border-color: var(--border-hi); }
+.card2 {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* ─────────────────────────────────────────────────
+   HERO — THE PROBLEM STATEMENT
+───────────────────────────────────────────────── */
+.hero {
+  padding: 64px 60px 44px;
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.hero-pre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.hero-pre-line { width: 36px; height: 2px; background: var(--gold); }
+.hero-pre-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.hero-headline {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 7.5vw, 110px);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  margin-bottom: 32px;
+  max-width: 900px;
+}
+.hero-headline em { font-style: normal; color: var(--red); }
+.hero-sub {
+  font-size: 17px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.7;
+  max-width: 520px;
+  margin-bottom: 52px;
+}
+.hero-stats {
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+}
+.hero-stat {
+  padding: 14px 24px;
+  border-right: 1px solid var(--border);
+  background: var(--panel2);
+}
+.hero-stat:first-child { border-radius: 14px 0 0 14px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.hero-stat:last-child  { border-radius: 0 14px 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.hero-stat:not(:first-child):not(:last-child) { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.hero-stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--gold);
+}
+.hero-stat-val.red   { color: var(--red); }
+.hero-stat-val.green { color: var(--green); }
+.hero-stat-val.blue  { color: var(--blue); }
+.hero-stat-key {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-top: 3px;
+}
+/* Hero watermark */
+.hero-wm {
+  position: absolute;
+  right: -20px;
+  bottom: -30px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(200px, 22vw, 340px);
+  line-height: 1;
+  color: rgba(255,255,255,0.015);
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.03em;
+}
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 28px;
+  left: 80px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  animation: scrollFade 2s ease 2s infinite alternate;
+}
+@keyframes scrollFade { from{opacity:0.5} to{opacity:1} }
+.hero-scroll-line {
+  width: 32px; height: 1px;
+  background: linear-gradient(to right, var(--text3), transparent);
+}
+
+/* ─────────────────────────────────────────────────
+   SECTION 1 — THE OPPORTUNITY (CPV GAP)
+───────────────────────────────────────────────── */
+.cpv-gap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.cpv-side {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+.cpv-side:hover { border-color: var(--border-hi); }
+.cpv-side-top { position:absolute; top:0; left:0; right:0; height:3px; background: var(--accent-top, rgba(255,255,255,0.1)); }
+.cpv-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+.cpv-figure {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 6vw, 80px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.cpv-figure.ours   { color: var(--red); }
+.cpv-figure.market { color: var(--blue); }
+.cpv-desc {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.6;
+  margin-top: 8px;
+  max-width: 320px;
+}
+.cpv-badge {
+  position: absolute;
+  top: 20px; right: 20px;
+  background: var(--red-dim);
+  border: 1px solid rgba(255,59,48,0.25);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cpv-badge.good {
+  background: var(--blue-dim);
+  border-color: rgba(0,122,255,0.25);
+  color: var(--blue);
+}
+
+/* What If Slider */
+.slider-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.slider-card-top { position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(to right, var(--red), var(--blue)); }
+.slider-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.slider-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.slider-desc { font-size: 13px; color:var(--text2); font-weight:300; line-height:1.5; max-width:480px; }
+.slider-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.slider-output {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+}
+.slider-output-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text3); }
+.slider-output-cpv {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 40px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--text);
+  transition: color 0.3s ease;
+}
+.slider-output-rev {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--gold);
+  transition: color 0.3s ease;
+}
+.slider-output-diff {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text3);
+  transition: color 0.3s ease;
+  margin-top: 2px;
+}
+.slider-controls { flex:1; }
+.slider-track-wrap { position:relative; margin-bottom: 12px; }
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  outline: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid rgba(255,255,255,0.15);
+  box-shadow: 0 0 12px rgba(255,209,0,0.35);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.1s ease;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(255,209,0,0.55);
+  transform: scale(1.1);
+}
+.slider-marks {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+}
+.slider-mark-hi { color: var(--text2); }
+.slider-bar-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.s-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.s-bar-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text3); }
+.s-bar-track { height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden; }
+.s-bar-fill  { height:100%; border-radius:3px; transition:width 0.35s ease; }
+.s-bar-val   { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--text); letter-spacing:0.02em; }
+
+/* ─────────────────────────────────────────────────
+   SECTION 2 — PLATFORM RESTRUCTURING
+───────────────────────────────────────────────── */
+.plat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.plat-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.plat-panel:hover { transform: translateY(-3px); border-color: var(--border-hi); }
+
+.plat-header {
+  padding: 26px 26px 20px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.plat-header::before {
+  content: '';
+  position: absolute;
+  top:0; left:0; right:0;
+  height: 3px;
+  background: var(--plat-color);
+}
+.plat-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  color: var(--plat-color);
+  margin-bottom: 2px;
+}
+.plat-role {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.plat-stat-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+}
+.plat-stat-val { font-family:'Bebas Neue',sans-serif; font-size:24px; color:var(--plat-color); letter-spacing:0.02em; line-height:1; }
+.plat-stat-key { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-top:2px; }
+
+.plat-body { padding: 20px 26px 24px; }
+.plat-directive {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+.plat-detail {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+
+.keep-cut-wrap { display:flex; flex-direction:column; gap:4px; margin-top: 14px; }
+.keep-item, .cut-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 1.35;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+.keep-item:last-child, .cut-item:last-child { border-bottom: none; }
+.keep-icon { color:var(--green); font-size:10px; flex-shrink:0; margin-top:1px; font-weight:500; }
+.cut-icon  { color:var(--red);   font-size:10px; flex-shrink:0; margin-top:1px; font-weight:500; }
+.keep-text { color:var(--text2); }
+.cut-text  { color:var(--text3); }
+
+/* Platform summary table */
+.plat-table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+.plat-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plat-table thead th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.plat-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s ease; }
+.plat-table tbody tr:last-child { border-bottom: none; }
+.plat-table tbody tr:hover { background: rgba(255,255,255,0.018); }
+.plat-table tbody td {
+  padding: 14px 20px;
+  font-size: 13px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.plat-table .td-plat {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+.plat-table .td-mono {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+}
+.plat-table .td-action {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 300;
+  white-space: normal;
+  max-width: 260px;
+  line-height: 1.4;
+}
+.change-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+}
+.badge-up   { background:var(--green-dim); color:var(--green); }
+.badge-down { background:var(--red-dim);   color:var(--red);   }
+.badge-same { background:rgba(255,255,255,0.04); color:var(--text2); }
+
+/* ─────────────────────────────────────────────────
+   SECTION 3 — RATE CARD CORRECTION
+───────────────────────────────────────────────── */
+.rate-intro-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+.rate-callout {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.rate-callout::before {
+  content: '';
+  position: absolute;
+  top:0; left:0; right:0;
+  height: 3px;
+  background: var(--c-accent, var(--gold));
+}
+.rate-callout-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.rate-callout-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--c-accent, var(--gold));
+  margin-bottom: 8px;
+}
+.rate-callout-body {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.6;
+}
+.rate-callout-body strong { color: var(--text); font-weight: 500; }
+
+/* Sponsor rate table */
+.rate-table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rate-table thead th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 16px 20px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.rate-table thead th:first-child { text-align: left; }
+.rate-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s ease; }
+.rate-table tbody tr:last-child { border-bottom: none; }
+.rate-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.rate-table tbody tr.tier-critical:hover { background: rgba(255,59,48,0.04); }
+
+.rate-table td {
+  padding: 14px 20px;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.rate-table td:first-child {
+  text-align: left;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.tier-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+}
+.t-critical { background:var(--red-dim);   color:var(--red);   border:1px solid rgba(255,59,48,.2); }
+.t-reprice  { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(255,159,10,.2); }
+.t-monitor  { background:var(--gold-dim);  color:var(--gold);  border:1px solid rgba(255,209,0,.2); }
+.t-ok       { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,.2); }
+
+/* Pulsing red border on critical rows */
+.tier-critical { animation: rowPulse 2.8s ease infinite; }
+@keyframes rowPulse {
+  0%,100% { border-left: 3px solid transparent; }
+  50%      { border-left: 3px solid rgba(255,59,48,0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier-critical { animation: none; }
+}
+
+/* Seasonal pricing argument */
+.season-proof {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.season-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.season-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.season-quarter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+.season-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+}
+.season-cpv {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.season-desc {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.6;
+}
+.season-desc strong { color: var(--text); font-weight: 500; }
+.season-bar-track { height: 4px; background: rgba(255,255,255,0.05); border-radius:2px; margin-top:4px; }
+.season-bar-fill  { height:100%; border-radius:2px; }
+
+/* ─────────────────────────────────────────────────
+   SECTION 4 — NEW IP FRANCHISES
+───────────────────────────────────────────────── */
+.ip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ip-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.ip-card:hover { transform: translateY(-4px); border-color: var(--ip-color, var(--gold)); }
+
+/* Distinctive visual headers */
+.ip-visual {
+  height: 110px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The Vault */
+.vault-visual {
+  background: linear-gradient(135deg, #120800 0%, #1e1000 100%);
+}
+.vault-visual::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 14px, rgba(255,149,0,0.04) 14px, rgba(255,149,0,0.04) 16px);
+}
+.vault-glyph {
+  font-size: 48px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 16px rgba(255,149,0,0.4));
+}
+/* Precision Path */
+.prec-visual {
+  background: linear-gradient(135deg, #001428 0%, #001e3c 100%);
+}
+.prec-visual::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,122,255,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,122,255,0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.prec-glyph {
+  font-size: 48px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 16px rgba(0,122,255,0.5));
+}
+/* Clinch Counts */
+.clinch-visual {
+  background: linear-gradient(135deg, #001a0e 0%, #002618 100%);
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+}
+.clinch-ticker {
+  display: flex;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  animation: tickSlide 7s linear infinite;
+}
+.clinch-ticker.row2 { animation-duration: 9s; animation-direction: reverse; }
+@keyframes tickSlide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-40px); }
+}
+.t-up   { color: var(--green); }
+.t-down { color: var(--red); }
+
+.ip-top-bar { position:absolute; top:0; left:0; right:0; height:3px; background:var(--ip-color, var(--gold)); }
+
+.ip-body { padding: 24px 24px 22px; }
+.ip-sponsor { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text3); margin-bottom:4px; }
+.ip-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  color: var(--ip-color, var(--gold));
+  margin-bottom: 10px;
+  transition: color 0.2s;
+}
+.ip-pitch { font-size:12px; color:var(--text2); font-weight:300; line-height:1.65; margin-bottom:16px; }
+.ip-data-row {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.ip-stat { flex:1; padding:0 0 0 12px; border-left:1px solid var(--border); }
+.ip-stat:first-child { padding-left:0; border-left:none; }
+.ip-stat-val { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.02em; color:var(--ip-color, var(--gold)); line-height:1; }
+.ip-stat-key { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text3); margin-top:2px; }
+
+/* ─────────────────────────────────────────────────
+   SECTION 5 — ROADMAP
+───────────────────────────────────────────────── */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  position: relative;
+}
+/* Connecting line behind phases */
+.roadmap::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: 28px; right: 28px;
+  height: 1px;
+  background: linear-gradient(to right, rgba(0,122,255,0.3), rgba(34,197,94,0.3));
+  pointer-events: none;
+  z-index: 0;
+}
+.phase {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  position: relative;
+  z-index: 1;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.phase:hover { transform: translateY(-3px); border-color: var(--border-hi); }
+.phase::before {
+  content: '';
+  position: absolute;
+  top:0; left:0; right:0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: var(--ph-color, var(--blue));
+}
+.phase-dot-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.phase-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--ph-color, var(--blue));
+  box-shadow: 0 0 8px var(--ph-color, var(--blue));
+}
+.phase-dates { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ph-color, var(--blue)); }
+.phase-n { font-family:'Bebas Neue',sans-serif; font-size:44px; line-height:1; color:rgba(255,255,255,0.04); margin-bottom:-6px; }
+.phase-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:0.04em; margin-bottom:8px; }
+.phase-summary { font-size:12px; color:var(--text2); font-weight:300; line-height:1.6; margin-bottom:14px; }
+.phase-actions { display:flex; flex-direction:column; gap:0; border-top:1px solid var(--border); padding-top:12px; }
+.phase-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 300;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.35;
+}
+.phase-action:last-child { border-bottom: none; }
+.phase-action-dot { width:4px; height:4px; border-radius:50%; background:var(--ph-color,var(--blue)); flex-shrink:0; margin-top:5px; }
+
+/* ─────────────────────────────────────────────────
+   CLOSING
+───────────────────────────────────────────────── */
+.closing {
+  padding: 88px 80px;
+  text-align: center;
+  background: linear-gradient(to bottom, transparent, rgba(0,122,255,0.03));
+  border-bottom: 1px solid var(--border);
+}
+.closing-logo { height: 52px; object-fit:contain; margin: 0 auto 32px; opacity:.8; }
+.closing-quote {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(24px, 3.5vw, 44px);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  max-width: 760px;
+  margin: 0 auto 18px;
+  color: var(--text);
+}
+.closing-quote em { font-style:normal; color:var(--blue); }
+.closing-sub { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text3); }
+
+/* ── FOOTER ───────────────────────────────────── */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 80px;
+  border-top: 1px solid var(--border);
+}
+.footer-brand { display:flex; align-items:center; gap:10px; }
+.footer-logo  { height:24px; object-fit:contain; opacity:0.35; }
+.footer-text  { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:0.1em; text-transform:uppercase; }
+.footer-right { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:0.08em; }
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media (max-width:1100px) {
+  .section { padding:72px 48px; }
+  .hero { padding:88px 48px 72px; }
+  .cpv-gap { grid-template-columns:1fr 1fr; }
+  .plat-strip { grid-template-columns:1fr; }
+  .ip-grid { grid-template-columns:1fr 1fr; }
+  .roadmap { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:860px) {
+  :root { --sidebar-w:0 }
+  .section { padding:56px 28px; }
+  .hero { padding:72px 28px 56px; }
+  .hero-stats { flex-direction:column; }
+  .hero-stat { border-radius:0; }
+  .hero-stat:first-child { border-radius:14px 14px 0 0; }
+  .hero-stat:last-child  { border-radius:0 0 14px 14px; border-right:1px solid var(--border); }
+  .cpv-gap { grid-template-columns:1fr; }
+  .slider-main { grid-template-columns:1fr; }
+  .rate-intro-row { grid-template-columns:1fr; }
+  .season-proof { grid-template-columns:1fr; }
+  .ip-grid { grid-template-columns:1fr; }
+  .roadmap { grid-template-columns:1fr 1fr; }
+  .closing { padding:64px 28px; }
+  .site-footer { padding:20px 28px; }
+  .topbar { padding:0 24px; }
+}
+@media (max-width:560px) {
+  .roadmap { grid-template-columns:1fr; }
+  .slider-bar-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Composited background layer -->
+<div class="bg-static" aria-hidden="true">
+  <div class="bg-texture"></div>
+  <div class="bg-vignette"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+</div>
+
+<!-- ── TOPBAR ────────────────────────────────────── -->
+<nav class="topbar">
+  <a href="index.html" class="brand">
+    <img src="assets/images/FOX_Sports_APP_logo.png" alt="FOX Sports" class="brand-icon">
+    <div class="brand-label">
+      <strong>FOX Sports Digital</strong>
+      Season Intelligence Hub
+    </div>
+  </a>
+  <div class="nav-crumb">
+    <a href="index.html">Hub</a>
+    <span style="color:var(--text3)">/</span>
+    <span class="current">2026 Strategy</span>
+  </div>
+  <div class="topbar-badge">
+    <div class="live-dot"></div>
+    Internal
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ── HERO ──────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-wm" aria-hidden="true">2026</div>
+
+    <div class="hero-pre reveal" style="--delay:0.1s">
+      <div class="hero-pre-line"></div>
+      <span class="hero-pre-text">Section 03 · 2026 NFL on FOX Social Strategy</span>
+    </div>
+
+    <h1 class="hero-headline reveal" style="--delay:0.25s">
+      Yield<br>Over <em>Volume</em>
+    </h1>
+
+    <p class="hero-sub reveal" style="--delay:0.4s">
+      The 2025 season was a delivery success and a commercial inefficiency. We over-delivered by 3x, then priced it at pennies. This plan corrects that.
+    </p>
+
+    <div class="hero-stats reveal" style="--delay:0.55s">
+      <div class="hero-stat">
+        <div class="hero-stat-val">95.8M</div>
+        <div class="hero-stat-key">2025 Views Delivered</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val red">$0.03</div>
+        <div class="hero-stat-key">Effective CPV — Our Top Sponsors</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val blue">$0.20</div>
+        <div class="hero-stat-key">Industry Benchmark CPV</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val green">7.5×</div>
+        <div class="hero-stat-key">Top Value Multiple (GMC)</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-cue" aria-hidden="true">
+      <div class="hero-scroll-line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- ── SECTION 1 · THE OPPORTUNITY ───────────────── -->
+  <section class="section" id="s1">
+    <div class="s-num" aria-hidden="true">01</div>
+
+    <div class="s-eyebrow reveal">
+      <div class="s-eyebrow-bar"></div>
+      <span class="s-eyebrow-text">The Commercial Opportunity</span>
+    </div>
+    <h2 class="s-title reveal" style="--delay:0.1s">The <em>Value Gap</em></h2>
+    <p class="s-intro reveal" style="--delay:0.2s">
+      FOX Sports is delivering premium talent-integrated social video at a discount no one on the buy side should be receiving. The data makes the argument for us.
+    </p>
+
+    <div class="cpv-gap reveal" style="--delay:0.25s">
+      <div class="cpv-side" style="--accent-top:var(--red)">
+        <div class="cpv-side-top"></div>
+        <div class="cpv-badge">⚠ Below Market</div>
+        <div class="cpv-label">Our Effective 2025 CPV — Top Sponsors</div>
+        <div class="cpv-figure ours">$0.03</div>
+        <p class="cpv-desc">GMC and Honda received delivered CPVs of $0.02–$0.03. Verizon and AWS Q1 also came in at $0.03. These sponsors are receiving premium branded content integrated with NFL talent at a fraction of what the open market charges.</p>
+      </div>
+      <div class="cpv-side" style="--accent-top:var(--blue)">
+        <div class="cpv-side-top"></div>
+        <div class="cpv-badge good">▲ Industry Standard</div>
+        <div class="cpv-label">Premium Social Video — Industry Benchmark</div>
+        <div class="cpv-figure market">$0.20</div>
+        <p class="cpv-desc">Premium talent-integrated social video benchmarks sit at $0.10–$0.30 CPV. At the midpoint, FOX Sports is pricing its inventory at 85% below market. The 2026 goal is not to reach $0.20 — it's to stop giving 7.5× value for free.</p>
+      </div>
+    </div>
+
+    <!-- What If Slider -->
+    <div class="slider-card reveal" style="--delay:0.3s">
+      <div class="slider-card-top"></div>
+      <div class="slider-header">
+        <div>
+          <div class="slider-title">What If We Charged More?</div>
+          <p class="slider-desc">Adjust the CPV below. Watch what 95.8M delivered views is worth at different price points — then compare it to the $4.06M we actually collected in 2025.</p>
+        </div>
+      </div>
+      <div class="slider-main">
+        <div class="slider-output">
+          <div class="slider-output-label">New CPV Rate</div>
+          <div class="slider-output-cpv" id="cpv-out">$0.03</div>
+          <div class="slider-output-label" style="margin-top:10px">Projected Revenue</div>
+          <div class="slider-output-rev" id="rev-out">$2.9M</div>
+          <div class="slider-output-diff" id="diff-out">vs. $4.06M actual</div>
+        </div>
+        <div class="slider-controls">
+          <div class="slider-track-wrap">
+            <input type="range" id="cpv-slider" min="1" max="25" value="3" step="1" aria-label="Adjust CPV rate">
+          </div>
+          <div class="slider-marks">
+            <span>$0.01</span>
+            <span class="slider-mark-hi">$0.03 — 2025 effective</span>
+            <span>$0.12 — sold rate</span>
+            <span>$0.20 — industry</span>
+            <span>$0.25</span>
+          </div>
+          <div class="slider-bar-row">
+            <div class="s-bar">
+              <div class="s-bar-label">2025 Actual</div>
+              <div class="s-bar-track">
+                <div class="s-bar-fill" id="actual-bar" style="background:var(--text3);"></div>
+              </div>
+              <div class="s-bar-val">$4.06M</div>
+            </div>
+            <div class="s-bar">
+              <div class="s-bar-label">Projected at New CPV</div>
+              <div class="s-bar-track">
+                <div class="s-bar-fill" id="proj-bar" style="background:var(--gold);"></div>
+              </div>
+              <div class="s-bar-val" id="proj-bar-val">$2.9M</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2 · PLATFORM RESTRUCTURING ─────── -->
+  <section class="section" id="s2" style="--accent:var(--ig)">
+    <div class="s-num" aria-hidden="true">02</div>
+
+    <div class="s-eyebrow reveal">
+      <div class="s-eyebrow-bar" style="background:var(--purple)"></div>
+      <span class="s-eyebrow-text" style="color:var(--purple)">Pillar I · Platform Distribution</span>
+    </div>
+    <h2 class="s-title reveal" style="--delay:0.1s">Right-Sizing <em>The Platforms</em></h2>
+    <p class="s-intro reveal" style="--delay:0.2s">Stop treating all four platforms as equal contract buckets. Distribution in 2026 is determined by format fit, not historical habit. One directive per platform.</p>
+
+    <div class="plat-strip">
+
+      <div class="plat-panel reveal" style="--plat-color:var(--ig); --delay:0.1s">
+        <div class="plat-header">
+          <div class="plat-name" style="display:flex;align-items:center;gap:8px;"><svg class="plat-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</div>
+          <div class="plat-role">High-Performance Engine — Maintain & Refine</div>
+          <div class="plat-stat-row">
+            <div><div class="plat-stat-val">229K</div><div class="plat-stat-key">Avg / Post</div></div>
+            <div><div class="plat-stat-val">55.7%</div><div class="plat-stat-key">Season Views</div></div>
+            <div><div class="plat-stat-val">812K</div><div class="plat-stat-key">LFG Peak Avg</div></div>
+          </div>
+        </div>
+        <div class="plat-body">
+          <div class="plat-directive">Protect the core. Optimize the edges.</div>
+          <p class="plat-detail">Instagram delivered over half of all 2025 views. LFG on Instagram averaged 812K per post — the single best content/platform combo in the dataset. Don't change what works. Implement two zero-cost changes:</p>
+          <div class="keep-cut-wrap">
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Caption rewrite:</strong> Every post must lead with the athlete's pull-quote in quotation marks. This is the "Savant Caption Rule" — data proves quote-led captions outperform description-led consistently.</span></div>
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Sunday-first scheduling:</strong> Shift 15% of Tier 1 inventory to Sunday 1PM–11PM ET. Sunday yield is 149K/post vs. 117K on weekdays. Only 21% of posts published Sunday in 2025.</span></div>
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Expand Story Time:</strong> 20 Instagram posts in 2025 averaged 333K each. This label is under-deployed relative to its performance.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plat-panel reveal" style="--plat-color:var(--tt); --delay:0.2s">
+        <div class="plat-header">
+          <div class="plat-name" style="display:flex;align-items:center;gap:8px;"><svg class="plat-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</div>
+          <div class="plat-role">Branded IP Lab — Decrease Volume, Increase Quality</div>
+          <div class="plat-stat-row">
+            <div><div class="plat-stat-val">2.9M</div><div class="plat-stat-key">Season Peak Post</div></div>
+            <div><div class="plat-stat-val">97K</div><div class="plat-stat-key">Avg / Post</div></div>
+            <div><div class="plat-stat-val">207</div><div class="plat-stat-key">2025 Posts</div></div>
+          </div>
+        </div>
+        <div class="plat-body">
+          <div class="plat-directive">Stop cross-posting. Start creating.</div>
+          <p class="plat-detail">The #1 post in the entire 2025 dataset was TikTok. The bottom posts on TikTok are all repurposed broadcast clips. The algorithm knows the difference — and it rewards native formats by orders of magnitude.</p>
+          <div class="keep-cut-wrap">
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Build 2 TikTok-native franchises</strong> modeled on the GMC "Can they measure a yard?" format — physical challenges, crew games, self-deprecating legends.</span></div>
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>FTF is a TikTok show.</strong> Honda FTF Clips averaged 105K on TikTok vs. 57K on Instagram. Mahomes Mountain proves the format. Build more named IP.</span></div>
+            <div class="cut-item"><span class="cut-icon">✕</span><span class="cut-text"><strong>Cut Extra Mile</strong> — 6,459 avg TikTok views. Not worth a post slot.</span></div>
+            <div class="cut-item"><span class="cut-icon">✕</span><span class="cut-text"><strong>Cut POV Content</strong> — 14,878 avg TikTok views. Dragging down platform authority.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plat-panel reveal" style="--plat-color:var(--yt); --delay:0.3s">
+        <div class="plat-header">
+          <div class="plat-name" style="display:flex;align-items:center;gap:8px;"><svg class="plat-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube</div>
+          <div class="plat-role">Search Destination — Drastic Restructure</div>
+          <div class="plat-stat-row">
+            <div><div class="plat-stat-val">47K</div><div class="plat-stat-key">Avg / Post</div></div>
+            <div><div class="plat-stat-val">13/15</div><div class="plat-stat-key">Bottom Posts</div></div>
+            <div><div class="plat-stat-val">−40%</div><div class="plat-stat-key">Target Volume</div></div>
+          </div>
+        </div>
+        <div class="plat-body">
+          <div class="plat-directive">YouTube is a search engine. Treat it like one.</div>
+          <p class="plat-detail">13 of the bottom 15 posts in the entire 2025 dataset are YouTube. Every one shares identical boilerplate copy: "As we get closer to kickoff, be sure to download the FOX Sports App…" That's not strategy — it's a placeholder. Reduce posts by 40% and rewrite every title for search.</p>
+          <div class="keep-cut-wrap">
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Story Time</strong> — 90K avg, long-form, Brady-driven. Expand with proper SEO titles.</span></div>
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Power Rankings</strong> — 165K avg but only 2 posts. Should be a consistent series.</span></div>
+            <div class="cut-item"><span class="cut-icon">✕</span><span class="cut-text"><strong>Game Changer</strong> (1.8K avg), <strong>POV Content</strong> (4.9K avg), <strong>Extra Mile</strong> (5.3K avg), <strong>Hero of Week</strong> (5.4K avg), <strong>Walmart Custom</strong> (2.1K avg) — all cut.</span></div>
+            <div class="keep-item"><span class="keep-icon">→</span><span class="keep-text"><strong>Title rewrite:</strong> "Verizon Story Time Week 8" → "Tom Brady explains why he almost signed with the Bears"</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Platform summary table -->
+    <div class="plat-table-wrap reveal" style="--delay:0.35s">
+      <table class="plat-table">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>2025 Posts</th>
+            <th>2026 Target</th>
+            <th>Change</th>
+            <th>2025 Avg/Post</th>
+            <th>Primary 2026 Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-plat" style="color:var(--ig)">Instagram</td>
+            <td class="td-mono">233</td>
+            <td class="td-mono">230–240</td>
+            <td><span class="change-badge badge-same">Maintain</span></td>
+            <td class="td-mono">229,325</td>
+            <td class="td-action">Caption rewrite + Sunday scheduling. Protect LFG + Power Rankings. Expand Story Time.</td>
+          </tr>
+          <tr>
+            <td class="td-plat" style="color:var(--tt)">TikTok</td>
+            <td class="td-mono">207</td>
+            <td class="td-mono">170–185</td>
+            <td><span class="change-badge badge-down">−15%</span></td>
+            <td class="td-mono">96,730</td>
+            <td class="td-action">Build 2 native franchises. Cut Extra Mile + POV Content entirely. FTF-first account positioning.</td>
+          </tr>
+          <tr>
+            <td class="td-plat" style="color:var(--text2)">Facebook</td>
+            <td class="td-mono">228</td>
+            <td class="td-mono">170–185</td>
+            <td><span class="change-badge badge-down">−22%</span></td>
+            <td class="td-mono">68,099</td>
+            <td class="td-action">Data + debate destination. Cut all clip content. Expand Playoff Odds, Power Rankings, LFG.</td>
+          </tr>
+          <tr>
+            <td class="td-plat" style="color:var(--yt)">YouTube</td>
+            <td class="td-mono">147</td>
+            <td class="td-mono">80–95</td>
+            <td><span class="change-badge badge-down">−40%</span></td>
+            <td class="td-mono">46,623</td>
+            <td class="td-action">Story Time + Power Rankings only. Full SEO title rewrite. Cut 5 underperforming content labels.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3 · RATE CARD CORRECTION ──────── -->
+  <section class="section" id="s3">
+    <div class="s-num" aria-hidden="true">03</div>
+
+    <div class="s-eyebrow reveal">
+      <div class="s-eyebrow-bar" style="background:var(--red)"></div>
+      <span class="s-eyebrow-text" style="color:var(--red)">Pillar II · Commercial Strategy</span>
+    </div>
+    <h2 class="s-title reveal" style="--delay:0.1s"><em>Rate Card</em><br>Correction</h2>
+    <p class="s-intro reveal" style="--delay:0.2s">
+      The CPV gap data is the argument. Every sponsor's value multiple is now on record. The conversation with Drew and the sales team starts here.
+    </p>
+
+    <div class="rate-intro-row reveal" style="--delay:0.25s">
+      <div class="rate-callout" style="--c-accent:var(--red)">
+        <div class="rate-callout-eyebrow">Immediate Priority — Tier 1 Rate Floor</div>
+        <div class="rate-callout-val">40–50%</div>
+        <p class="rate-callout-body"><strong>GMC and Honda</strong> are receiving 7.5× and 6.0× value multiples at $0.02–$0.03 delivered CPV. A 40–50% rate floor increase on All-Access and Mahomes Mountain still prices this inventory significantly below market. The data defends the ask.</p>
+      </div>
+      <div class="rate-callout" style="--c-accent:var(--blue)">
+        <div class="rate-callout-eyebrow">Strategic Priority — Verizon Seasonal Tier</div>
+        <div class="rate-callout-val">Dec/Jan<br>Premium</div>
+        <p class="rate-callout-body"><strong>Verizon</strong> as the anchor partner gets a two-tier proposal: standard rate for September–November, premium rate for December–January inventory. The playoff window delivers 4× the CPV efficiency of early season. Charge accordingly.</p>
+      </div>
+    </div>
+
+    <!-- Sponsor rate table -->
+    <div class="rate-table-wrap reveal" style="--delay:0.3s">
+      <table class="rate-table">
+        <thead>
+          <tr>
+            <th>Sponsor</th>
+            <th>2025 Revenue</th>
+            <th>Views Delivered</th>
+            <th>Sold CPV</th>
+            <th>Delivered CPV</th>
+            <th>Value Multiple</th>
+            <th>2026 Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tier-critical">
+            <td>GMC All-Access</td>
+            <td class="td-mono">$265K</td>
+            <td class="td-mono">12,518,620</td>
+            <td class="td-mono">$0.15</td>
+            <td class="td-mono" style="color:var(--red)">$0.02</td>
+            <td><span class="tier-badge t-critical">7.5× Critical</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">+40–50% rate floor. Rename as Precision Path IP.</td>
+          </tr>
+          <tr class="tier-critical">
+            <td>Honda</td>
+            <td class="td-mono">$255K</td>
+            <td class="td-mono">10,112,556</td>
+            <td class="td-mono">$0.15</td>
+            <td class="td-mono" style="color:var(--red)">$0.03</td>
+            <td><span class="tier-badge t-critical">6.0× Critical</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">+40–50% rate floor. Mahomes Mountain named IP premium.</td>
+          </tr>
+          <tr class="tier-critical">
+            <td>Verizon 2025</td>
+            <td class="td-mono">$1.315M</td>
+            <td class="td-mono">44,721,231</td>
+            <td class="td-mono">$0.12</td>
+            <td class="td-mono" style="color:var(--red)">$0.03</td>
+            <td><span class="tier-badge t-critical">4.0× Critical</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Seasonal premium tier. Dec/Jan uplift proposal.</td>
+          </tr>
+          <tr class="tier-critical">
+            <td>AWS Q1 '26</td>
+            <td class="td-mono">$124.6K</td>
+            <td class="td-mono">4,567,009</td>
+            <td class="td-mono">$0.12</td>
+            <td class="td-mono" style="color:var(--red)">$0.03</td>
+            <td><span class="tier-badge t-critical">4.0× Critical</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Dec/Jan premium pricing. Load Playoff Odds in Wks 14–18.</td>
+          </tr>
+          <tr>
+            <td>Acura</td>
+            <td class="td-mono">$170K</td>
+            <td class="td-mono">2,594,502</td>
+            <td class="td-mono">$0.15</td>
+            <td class="td-mono" style="color:var(--amber)">$0.07</td>
+            <td><span class="tier-badge t-reprice">2.1× Reprice</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Moderate rate increase. Cut YouTube Game Changer.</td>
+          </tr>
+          <tr>
+            <td>AWS Q4 '25</td>
+            <td class="td-mono">$498.8K</td>
+            <td class="td-mono">8,508,213</td>
+            <td class="td-mono">$0.12</td>
+            <td class="td-mono" style="color:var(--amber)">$0.06</td>
+            <td><span class="tier-badge t-reprice">2.0× Reprice</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Moderate rate increase. Playoff Odds timing optimization.</td>
+          </tr>
+          <tr>
+            <td>Oakley Meta</td>
+            <td class="td-mono">$349K</td>
+            <td class="td-mono">2,609,844</td>
+            <td class="td-mono">$0.15</td>
+            <td class="td-mono" style="color:var(--gold)">$0.13</td>
+            <td><span class="tier-badge t-monitor">1.1× Monitor</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Content restructure first. POV format needs rethink.</td>
+          </tr>
+          <tr>
+            <td>USAA</td>
+            <td class="td-mono">$100K</td>
+            <td class="td-mono">668,117</td>
+            <td class="td-mono">$0.15</td>
+            <td class="td-mono" style="color:var(--green)">$0.15</td>
+            <td><span class="tier-badge t-ok">1.0× Restructure</span></td>
+            <td class="td-mono" style="text-align:left;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;white-space:normal;">Move to Aggregate Reach Pool. Single-post dependency is a liability.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Seasonal timing proof -->
+    <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;" class="reveal">Why December–January Warrants a Premium Rate</p>
+    <div class="season-proof reveal" style="--delay:0.1s">
+      <div class="season-card">
+        <div class="season-header">
+          <div class="season-quarter">AWS Q3 '25</div>
+          <div class="season-date">September 2025</div>
+        </div>
+        <div class="season-cpv" style="color:var(--red)">$0.11</div>
+        <p class="season-desc"><strong>106.1% delivery.</strong> Early season, no playoff stakes, division race posts averaging 29K views on TikTok. The audience isn't watching the standings yet.</p>
+        <div class="season-bar-track"><div class="season-bar-fill" style="width:44%;background:var(--red);"></div></div>
+      </div>
+      <div class="season-card">
+        <div class="season-header">
+          <div class="season-quarter">AWS Q1 '26</div>
+          <div class="season-date">January 2026</div>
+        </div>
+        <div class="season-cpv" style="color:var(--green)">$0.03</div>
+        <p class="season-desc"><strong>439.8% delivery.</strong> Final week of the regular season. January 1st NFC Playoff Picture post became the <strong>#1 Facebook post of the entire year at 1.56M views</strong>. Same format. Stakes changed everything.</p>
+        <div class="season-bar-track"><div class="season-bar-fill" style="width:100%;background:var(--green);"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 4 · NEW IP FRANCHISES ──────────── -->
+  <section class="section" id="s4">
+    <div class="s-num" aria-hidden="true">04</div>
+
+    <div class="s-eyebrow reveal">
+      <div class="s-eyebrow-bar" style="background:var(--amber)"></div>
+      <span class="s-eyebrow-text" style="color:var(--amber)">Pillar III · Branded IP</span>
+    </div>
+    <h2 class="s-title reveal" style="--delay:0.1s">From Logo<br><em>to Ownership</em></h2>
+    <p class="s-intro reveal" style="--delay:0.2s">
+      Mahomes Mountain (Honda) proved the model: a named IP franchise with weekly stakes, a sticky concept, and serialized audience behavior delivers 2× the views of a standard branded clip at 594.9% campaign delivery. Here are three new franchises for 2026 built on that proof.
+    </p>
+
+    <div class="ip-grid">
+
+      <!-- The Vault -->
+      <div class="ip-card reveal" style="--ip-color:#ff9f0a; --delay:0.1s">
+        <div class="ip-visual vault-visual">
+          <div class="ip-top-bar"></div>
+          <div class="vault-glyph">📼</div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-sponsor">Verizon · Story Time Evolution</div>
+          <div class="ip-name">The Vault</div>
+          <p class="ip-pitch">Brady pulls one legendary FOX NFL broadcast moment from "The Vault" each week — a forgotten performance, a signature call, an iconic play — and breaks it down with modern analysis. VHS-tape aesthetic. Weekly surprise. Platform-agnostic anchor content designed for YouTube SEO and Instagram Reels simultaneously.</p>
+          <div class="ip-data-row">
+            <div class="ip-stat">
+              <div class="ip-stat-val">333K</div>
+              <div class="ip-stat-key">Story Time IG avg</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">90K</div>
+              <div class="ip-stat-key">Story Time YT avg</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">+40%</div>
+              <div class="ip-stat-key">Rate target</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precision Path -->
+      <div class="ip-card reveal" style="--ip-color:#007aff; --delay:0.2s">
+        <div class="ip-visual prec-visual">
+          <div class="ip-top-bar"></div>
+          <div class="prec-glyph">🏈</div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-sponsor">GMC · BTS Evolution</div>
+          <div class="ip-name">Precision Path</div>
+          <p class="ip-pitch">The FOX crew attempts to physically replicate "impossible" NFL plays — route running precision, snap timing, field goal distance. Blueprint-technical aesthetic. Modeled directly on the "Can they measure a yard?" post that drove 2.9M views, the #1 post of the entire 2025 season. TikTok-first, weekly challenge format, physical comedy built in.</p>
+          <div class="ip-data-row">
+            <div class="ip-stat">
+              <div class="ip-stat-val">2.9M</div>
+              <div class="ip-stat-key">Model post views</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">708%</div>
+              <div class="ip-stat-key">2025 delivery</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">7.5×</div>
+              <div class="ip-stat-key">CPV multiple</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinch Counts -->
+      <div class="ip-card reveal" style="--ip-color:#22c55e; --delay:0.3s">
+        <div class="ip-visual clinch-visual">
+          <div class="ip-top-bar"></div>
+          <div class="clinch-ticker">
+            <span class="t-up">PHI +12.4%▲</span>
+            <span class="t-down">DAL −8.1%▼</span>
+            <span class="t-up">GB +5.7%▲</span>
+            <span class="t-up">SF +9.8%▲</span>
+          </div>
+          <div class="clinch-ticker row2">
+            <span class="t-down">MIN −3.2%▼</span>
+            <span class="t-up">DET +6.1%▲</span>
+            <span class="t-down">NE −11%▼</span>
+          </div>
+        </div>
+        <div class="ip-body">
+          <div class="ip-sponsor">AWS · Playoff Odds Sprint</div>
+          <div class="ip-name">Clinch Counts</div>
+          <p class="ip-pitch">A December-exclusive content sprint built entirely around playoff clinching probabilities. Stock-ticker visual identity. Daily updates in Weeks 14–18, when every percentage point matters. Built on the proof that January 1st Playoff Odds drove the #1 Facebook post of the season at 1.56M views — and that AWS Q1 delivered 439.8% against goal.</p>
+          <div class="ip-data-row">
+            <div class="ip-stat">
+              <div class="ip-stat-val">1.56M</div>
+              <div class="ip-stat-key">Jan 1 post views</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">440%</div>
+              <div class="ip-stat-key">Q1 delivery</div>
+            </div>
+            <div class="ip-stat">
+              <div class="ip-stat-val">394K</div>
+              <div class="ip-stat-key">Playoff Odds avg</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SECTION 5 · ROADMAP ────────────────────── -->
+  <section class="section section-last" id="s5">
+    <div class="s-num" aria-hidden="true">05</div>
+
+    <div class="s-eyebrow reveal">
+      <div class="s-eyebrow-bar" style="background:var(--green)"></div>
+      <span class="s-eyebrow-text" style="color:var(--green)">Implementation Roadmap</span>
+    </div>
+    <h2 class="s-title reveal" style="--delay:0.1s"><em>Four Phases.</em><br>One Season.</h2>
+    <p class="s-intro reveal" style="--delay:0.2s">From renewal conversations in May to the playoff push in November. The plan is sequential — each phase builds the commercial and creative foundation for the next.</p>
+
+    <div class="roadmap reveal" style="--delay:0.25s">
+
+      <div class="phase" style="--ph-color:#007aff">
+        <div class="phase-n">01</div>
+        <div class="phase-dot-row">
+          <div class="phase-dot"></div>
+          <div class="phase-dates">May – July 2026</div>
+        </div>
+        <div class="phase-title">Renewal</div>
+        <p class="phase-summary">Present CPV Gap analysis to Drew and the sales team. Secure rate floor increases on Tier 1. Propose seasonal premium tiers to Verizon and AWS.</p>
+        <div class="phase-actions">
+          <div class="phase-action"><div class="phase-action-dot"></div>Present Savant Matrix — CPV gap to sales team</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Propose 40–50% rate floor: GMC + Honda</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Dec/Jan premium tier: Verizon + AWS</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Restructure Tier 3 into Aggregate Reach Pools</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Platform-weighted distribution in all new contracts</div>
+        </div>
+      </div>
+
+      <div class="phase" style="--ph-color:#a855f7">
+        <div class="phase-n">02</div>
+        <div class="phase-dot-row">
+          <div class="phase-dot"></div>
+          <div class="phase-dates">July – August 2026</div>
+        </div>
+        <div class="phase-title">R&D Sprint</div>
+        <p class="phase-summary">Pilot new TikTok formats. Build the YouTube SEO title library. Write the caption playbook. Finalize Sunday scheduling protocol for Tier 1 sponsors.</p>
+        <div class="phase-actions">
+          <div class="phase-action"><div class="phase-action-dot"></div>Pilot Precision Path challenge format in pre-season</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Develop The Vault concept with Verizon creative team</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Write YouTube SEO title library — 100+ titles</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Caption playbook: quote-first rule, format templates</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Sunday scheduling protocol finalized for Tier 1</div>
+        </div>
+      </div>
+
+      <div class="phase" style="--ph-color:#22c55e">
+        <div class="phase-n">03</div>
+        <div class="phase-dot-row">
+          <div class="phase-dot"></div>
+          <div class="phase-dates">September 2026</div>
+        </div>
+        <div class="phase-title">Season Launch</div>
+        <p class="phase-summary">Week 1 activation. Sunday-first mandate live. New IP franchises debut. Platform restructuring goes into effect. YouTube rebuilt from day one.</p>
+        <div class="phase-actions">
+          <div class="phase-action"><div class="phase-action-dot"></div>Sunday-first publishing mandate — Tier 1 sponsors</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Launch Precision Path (GMC) + The Vault (Verizon)</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>YouTube SEO titles + thumbnails active from Week 1</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Extra Mile + POV Content removed from TikTok</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Weekly CPV tracking vs. 2025 baseline begins</div>
+        </div>
+      </div>
+
+      <div class="phase" style="--ph-color:#ff9f0a">
+        <div class="phase-n">04</div>
+        <div class="phase-dot-row">
+          <div class="phase-dot"></div>
+          <div class="phase-dates">November 2026</div>
+        </div>
+        <div class="phase-title">Playoff Push</div>
+        <p class="phase-summary">Execute the seasonal pricing premium. Launch Clinch Counts. Maximize the highest-yield window of the year. Prove the model in real time with CPV data.</p>
+        <div class="phase-actions">
+          <div class="phase-action"><div class="phase-action-dot"></div>Launch Clinch Counts (AWS) for Weeks 14–18</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Execute premium pricing — Verizon + AWS Dec/Jan</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Load AWS Playoff Odds heavy — Weeks 14–18</div>
+          <div class="phase-action"><div class="phase-action-dot"></div">Mid-season CPV report to C-suite</div>
+          <div class="phase-action"><div class="phase-action-dot"></div>Begin 2027 renewals with live performance data</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CLOSING ────────────────────────────────── -->
+  <div class="closing reveal">
+    <img src="assets/images/FOX_NFL2.png" alt="FOX NFL" class="closing-logo">
+    <div class="closing-quote">
+      "Stop over-delivering for free.<br>Start pricing our inventory at its <em>true market value</em>."
+    </div>
+    <div class="closing-sub">FOX Sports Digital · 2026 NFL Social Sponsorship Plan · Digital Content Operations</div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="assets/images/FOX_NFL.png" alt="FOX NFL" class="footer-logo">
+      <span class="footer-text">2026 Strategy · Internal Use Only</span>
+    </div>
+    <div class="footer-right">FOX Sports Digital &nbsp;·&nbsp; NFL Season 2025–26</div>
+  </footer>
+
+</div><!-- .page-wrap -->
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════
+   WHAT IF SLIDER — live CPV → revenue calc
+═══════════════════════════════════════════ */
+(function() {
+  const slider    = document.getElementById('cpv-slider');
+  const cpvOut    = document.getElementById('cpv-out');
+  const revOut    = document.getElementById('rev-out');
+  const diffOut   = document.getElementById('diff-out');
+  const projBar   = document.getElementById('proj-bar');
+  const projBarVal= document.getElementById('proj-bar-val');
+  const actualBar = document.getElementById('actual-bar');
+
+  const VIEWS  = 95836191;
+  const ACTUAL = 4061986;
+  const MAX    = VIEWS * 0.25; // $0.25 = max slider
+
+  // Set actual bar as fixed reference
+  actualBar.style.width = ((ACTUAL / MAX) * 100).toFixed(1) + '%';
+
+  function update() {
+    const cpv  = slider.value / 100;
+    const proj = VIEWS * cpv;
+    const diff = proj - ACTUAL;
+    const pct  = ((diff / ACTUAL) * 100).toFixed(0);
+    const barW = Math.min(100, (proj / MAX) * 100).toFixed(1);
+
+    cpvOut.textContent   = '$' + cpv.toFixed(2);
+    revOut.textContent   = '$' + (proj / 1e6).toFixed(2) + 'M';
+    projBarVal.textContent = '$' + (proj / 1e6).toFixed(2) + 'M';
+    projBar.style.width  = barW + '%';
+
+    // Diff label
+    if (Math.abs(diff) < 50000) {
+      diffOut.textContent = 'Equal to 2025 actual';
+      diffOut.style.color = 'var(--text2)';
+    } else if (diff > 0) {
+      diffOut.textContent = '+$' + (diff/1e6).toFixed(2) + 'M above 2025 (+' + pct + '%)';
+      diffOut.style.color = 'var(--green)';
+    } else {
+      diffOut.textContent = '-$' + (Math.abs(diff)/1e6).toFixed(2) + 'M below 2025 (' + pct + '%)';
+      diffOut.style.color = 'var(--red)';
+    }
+
+    // Bar + CPV colors
+    const color = cpv >= 0.12 ? 'var(--green)' : cpv >= 0.05 ? 'var(--gold)' : 'var(--red)';
+    projBar.style.background   = color;
+    cpvOut.style.color         = color;
+    revOut.style.color         = cpv >= 0.05 ? 'var(--gold)' : 'var(--red)';
+  }
+
+  if (slider) { slider.addEventListener('input', update); update(); }
+})();
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL — IntersectionObserver only
+   Using CSS transitions on .reveal → .in
+   NO scroll event listeners (perf safe)
+═══════════════════════════════════════════ */
+(function() {
+  // Use requestAnimationFrame to batch DOM writes
+  const queue = [];
+  let rafPending = false;
+
+  function flush() {
+    queue.splice(0).forEach(el => el.classList.add('in'));
+    rafPending = false;
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      let hasNew = false;
+      entries.forEach(e => {
+        if (e.isIntersecting && !e.target.classList.contains('in')) {
+          queue.push(e.target);
+          io.unobserve(e.target);
+          hasNew = true;
+        }
+      });
+      if (hasNew && !rafPending) {
+        rafPending = true;
+        requestAnimationFrame(flush);
+      }
+    },
+    { threshold: 0.06, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+/* ═══════════════════════════════════════════
+   HERO — animate in immediately on load
+═══════════════════════════════════════════ */
+document.querySelectorAll('.hero .reveal').forEach(el => {
+  // Use a tiny timeout so CSS transition fires after paint
+  const delay = parseFloat(getComputedStyle(el).getPropertyValue('--delay') || '0') * 1000;
+  setTimeout(() => el.classList.add('in'), 80 + delay);
+});
+</script>
+
+</body>
+</html>

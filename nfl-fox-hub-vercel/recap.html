@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season Content Recap · NFL on FOX Intelligence Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/shared.css">
+<style>
+
+/* ── PAGE HERO ──────────────────────────────────────── */
+.recap-hero {
+  position: relative;
+  padding: 72px var(--page-pad) 64px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.recap-hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(255,209,0,0.04) 0%, transparent 50%),
+    linear-gradient(to bottom, transparent 60%, var(--bg) 100%);
+  pointer-events: none;
+}
+.hero-chapter {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-chapter-line { width: 32px; height: 2px; background: var(--gold); }
+.hero-title-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 7vw, 96px);
+  line-height: 0.92;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+.hero-title em { font-style: normal; color: var(--gold); }
+.hero-logo-inline {
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 6px;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+.hero-subtitle {
+  font-size: 16px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.7;
+  max-width: 540px;
+  margin-bottom: 40px;
+}
+.hero-kpi-row {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.hero-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.hero-kpi-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.hero-kpi-val.blue   { color: var(--blue); }
+.hero-kpi-val.green  { color: var(--green); }
+.hero-kpi-val.purple { color: var(--purple); }
+.hero-kpi-key {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.hero-kpi-div {
+  width: 1px;
+  background: var(--border-hi);
+  align-self: stretch;
+}
+
+/* ── SEASON STORY ───────────────────────────────────── */
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px;
+}
+.story-block {
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  padding: 32px 28px;
+  transition: background 0.2s;
+}
+.story-block:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.story-block:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+.story-block:hover { background: var(--glass); }
+.story-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--text3);
+  margin-bottom: 16px;
+}
+.story-heading {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.story-heading em { font-style: normal; color: var(--gold); }
+.story-body {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+/* ── TOP POSTS ──────────────────────────────────────── */
+
+/* Featured post — full width hero card */
+.featured-post {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--glass);
+  transition: border-color 0.25s;
+}
+.featured-post:hover { border-color: var(--gold); }
+.featured-post-media {
+  position: relative;
+  background: rgba(14,14,26,0.8);
+}
+.featured-post-badge {
+  position: absolute;
+  top: 14px; left: 14px;
+  background: var(--gold);
+  color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 4px;
+  z-index: 2;
+}
+.featured-post-content {
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.featured-rank {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 120px;
+  line-height: 1;
+  color: rgba(255,209,0,0.06);
+  position: absolute;
+  bottom: -10px;
+  right: 20px;
+  pointer-events: none;
+  user-select: none;
+}
+.featured-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 34px;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  margin-bottom: 12px;
+}
+.featured-caption {
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.6;
+  font-style: italic;
+  border-left: 2px solid var(--gold);
+  padding-left: 14px;
+  margin-bottom: 24px;
+}
+.featured-meta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.featured-views {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 44px;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.featured-views-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-top: 2px;
+}
+.featured-insight {
+  background: var(--gold-dim);
+  border: 1px solid rgba(255,209,0,0.15);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.featured-insight strong { color: var(--gold); }
+
+/* Post grid — remaining top posts */
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.post-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+.post-card:hover {
+  border-color: var(--border-hi);
+  transform: translateY(-3px);
+}
+.post-card-media { position: relative; max-height: 180px; overflow: hidden; }
+.post-rank {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  background: rgba(8,8,16,0.85);
+  color: var(--text2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+  z-index: 2;
+  line-height: 1.3;
+}
+.post-card-body {
+  padding: 18px 18px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.post-card-sponsor {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.post-card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.post-card-caption {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 300;
+  line-height: 1.5;
+  flex: 1;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.post-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.post-views {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--accent, var(--gold));
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.post-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+}
+
+/* ── SPONSOR SPOTLIGHTS ─────────────────────────────── */
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.spotlight-card {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--glass);
+  transition: border-color 0.25s ease;
+}
+.spotlight-card:hover { border-color: var(--border-hi); }
+.spotlight-card-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent, var(--gold));
+}
+.spotlight-media {
+  position: relative;
+  background: rgba(10,10,20,0.6);
+}
+.spotlight-body {
+  padding: 22px 22px 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.spotlight-sponsor {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.spotlight-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.spotlight-insight {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.55;
+  margin-bottom: 16px;
+  flex: 1;
+}
+.spotlight-stats {
+  display: flex;
+  gap: 20px;
+}
+.spotlight-stat {}
+.spotlight-stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  color: var(--accent, var(--gold));
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.spotlight-stat-key {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── CONTENT PATTERNS ───────────────────────────────── */
+.patterns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.pattern-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.pattern-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.pattern-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--gold));
+}
+.pattern-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 60px;
+  color: rgba(255,255,255,0.025);
+  position: absolute;
+  bottom: -8px; right: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+.pattern-icon { font-size: 24px; margin-bottom: 14px; }
+.pattern-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.pattern-body {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  font-weight: 300;
+}
+.pattern-body strong { color: var(--text); font-weight: 500; }
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .featured-post { grid-template-columns: 280px 1fr; }
+  .posts-grid { grid-template-columns: 1fr 1fr; }
+  .spotlight-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .featured-post { grid-template-columns: 1fr; }
+  .featured-post-media { aspect-ratio: 9/16; max-height: 420px; }
+  .story-grid { grid-template-columns: 1fr; gap: 1px; }
+  .story-block:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .story-block:last-child  { border-radius: 0 0 var(--radius) var(--radius); }
+  .patterns-grid { grid-template-columns: 1fr 1fr; }
+  .spotlight-card { grid-template-columns: 1fr; }
+  .spotlight-media { aspect-ratio: 9/16; max-height: 300px; }
+}
+@media (max-width: 560px) {
+  .posts-grid { grid-template-columns: 1fr; }
+  .patterns-grid { grid-template-columns: 1fr; }
+  .hero-kpi-row { gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-texture" aria-hidden="true"></div>
+<div class="bg-vignette" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-gold" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-blue" aria-hidden="true"></div>
+
+<!-- ── TOPBAR ─────────────────────────────────────────── -->
+<nav class="topbar">
+  <a href="index.html" class="brand">
+    <img src="assets/images/FOX_Sports_APP_logo.png" alt="FOX Sports" class="brand-icon">
+    <div class="brand-label">
+      <strong>FOX Sports Digital</strong>
+      Season Intelligence Hub
+    </div>
+  </a>
+  <div class="nav-breadcrumb">
+    <a href="index.html">Hub</a>
+    <span class="sep">/</span>
+    <span class="current">Season Content Recap</span>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-pill">
+      <div class="live-dot"></div>
+      Internal
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ── HERO ───────────────────────────────────────── -->
+  <section class="recap-hero">
+    <div class="recap-hero-bg" aria-hidden="true"></div>
+
+    <div class="hero-chapter">
+      <div class="hero-chapter-line"></div>
+      Section 02 · 2025 NFL Season
+    </div>
+
+    <div class="hero-title-wrap">
+      <h1 class="hero-title">Season<br>Content <em>Recap</em></h1>
+      <img src="assets/images/FOX_NFL.png" alt="FOX NFL" class="hero-logo-inline">
+    </div>
+
+    <p class="hero-subtitle">
+      815 sponsored posts. 153 days. 95.8 million views. Here is the full story of what performed, what didn't, and the moments that defined the 2025 NFL season on FOX Sports social.
+    </p>
+
+    <div class="hero-kpi-row">
+      <div class="hero-kpi">
+        <div class="hero-kpi-val">95.8M</div>
+        <div class="hero-kpi-key">Total Views</div>
+      </div>
+      <div class="hero-kpi-div"></div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val blue">815</div>
+        <div class="hero-kpi-key">Sponsored Posts</div>
+      </div>
+      <div class="hero-kpi-div"></div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val green">301.5%</div>
+        <div class="hero-kpi-key">Delivery vs. Goal</div>
+      </div>
+      <div class="hero-kpi-div"></div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val purple">$5.07M</div>
+        <div class="hero-kpi-key">FY Revenue</div>
+      </div>
+      <div class="hero-kpi-div"></div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val" style="color:var(--orange)">2.9M</div>
+        <div class="hero-kpi-key">Top Single Post</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── THE STORY ──────────────────────────────────── -->
+  <section class="section reveal" style="--accent:var(--gold)">
+    <div class="section-label">
+      <div class="section-label-line"></div>
+      <div class="section-label-text">The Season Story</div>
+    </div>
+    <div class="story-grid">
+      <div class="story-block">
+        <div class="story-num">ACT I &nbsp;·&nbsp; SEPT – OCT</div>
+        <div class="story-heading">Strong Out<br>of the <em>Gate</em></div>
+        <p class="story-body">The season opened with strong LFG and Power Rankings engagement. Verizon's early-season LFG posts immediately established the franchise as the year's most consistent performer, averaging over 800K per Instagram post. AWS's Playoff Odds struggled early — the stakes weren't there yet.</p>
+      </div>
+      <div class="story-block">
+        <div class="story-num">ACT II &nbsp;·&nbsp; NOV – DEC</div>
+        <div class="story-heading">The Algorithm <em>Broke</em></div>
+        <p class="story-body">Week 6 alone delivered 7.4M views — more than five average weeks combined. GMC's "Can they measure a yard?" TikTok hit 2.9M in a single post. TikTok's viral ceiling proved real. The Honda Mahomes Mountain series hit its stride, and AWS Playoff Odds found its audience as races tightened.</p>
+      </div>
+      <div class="story-block">
+        <div class="story-num">ACT III &nbsp;·&nbsp; JAN</div>
+        <div class="story-heading">Playoff <em>Push</em></div>
+        <p class="story-body">The final stretch was the most efficient of the year. AWS Q1 delivered 439.8% against goal. The January 1st NFC Playoff Picture post became the #1 Facebook post in the entire dataset at 1.56M views. Week 15 alone drove 7.9M views. January proved what timing does to performance.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── #1 POST — FEATURED ─────────────────────────── -->
+  <section class="section" style="--accent:var(--gold)">
+    <div class="section-label reveal">
+      <div class="section-label-line"></div>
+      <div class="section-label-text">The Season's Defining Post</div>
+      <div class="section-label-num">#1 of 815</div>
+    </div>
+
+    <div class="featured-post reveal reveal-delay-1">
+
+      <!-- LEFT: GIF slot (9:16 — TikTok native) -->
+      <div class="featured-post-media">
+        <div class="gif-slot ratio-9-16" style="height:100%;min-height:200px;">
+          <!-- ═══════════════════════════════════════════════
+               ACTIVATE: When GIF is ready, replace the
+               .gif-placeholder div below with:
+               <img src="assets/gifs/gmc-measure-yard.gif"
+                    alt="GMC BTS — Can they measure a yard?">
+               ═══════════════════════════════════════════════ -->
+          <div class="gif-placeholder">
+            <div class="gif-placeholder-icon">▶</div>
+            <div class="gif-placeholder-label">GIF Placeholder</div>
+            <div class="gif-placeholder-title">GMC NFL Sunday BTS<br>"Can they measure a yard?"</div>
+            <div class="gif-placeholder-path">assets/gifs/gmc-measure-yard.gif</div>
+          </div>
+          <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok · 10/14/25</div>
+        </div>
+        <div class="featured-post-badge">#1 POST OF THE SEASON</div>
+      </div>
+
+      <!-- RIGHT: Content -->
+      <div class="featured-post-content" style="position:relative;">
+        <div class="featured-rank" aria-hidden="true">1</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <span class="platform-chip tt"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</span>
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);">GMC All-Access · NFL Sunday BTS</span>
+          </div>
+          <h2 class="featured-title">44 Years of NFL Experience.<br>One Measuring Tape.</h2>
+          <p class="featured-caption">"44 years combined NFL experience… Can they measure a yard? 😂 #nfl #nflonfox #michaelstrahan #gronk Sponsored by @gmc #gmcsierraev"</p>
+          <div class="featured-meta">
+            <div>
+              <div class="featured-views">2,918,129</div>
+              <div class="featured-views-label">Video Views</div>
+            </div>
+            <div style="width:1px;background:var(--border);align-self:stretch;"></div>
+            <div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);letter-spacing:0.03em;">708.6%</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.14em;text-transform:uppercase;">Campaign Delivery</div>
+            </div>
+            <div style="width:1px;background:var(--border);align-self:stretch;"></div>
+            <div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);letter-spacing:0.03em;">7.5x</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.14em;text-transform:uppercase;">CPV Value Multiple</div>
+            </div>
+          </div>
+        </div>
+        <div class="featured-insight">
+          <strong>Why it worked:</strong> A challenge format that put NFL legends — Gronk and Strahan — in a physically funny, self-deprecating situation. The audience didn't expect these icons to struggle. The tension between "44 years of NFL experience" and a basic measuring task was the entire joke. TikTok's algorithm rewarded the authentic reaction, native humor format, and high completion rate. This is the blueprint for GMC BTS in 2026.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TOP 10 POSTS ───────────────────────────────── -->
+  <section class="section" style="--accent:var(--blue); border-top:1px solid var(--border)">
+    <div class="section-label reveal">
+      <div class="section-label-line" style="background:var(--blue)"></div>
+      <div class="section-label-text" style="color:var(--blue)">Top Posts #2 – #10</div>
+      <div class="section-label-num">By Video Views</div>
+    </div>
+
+    <div class="posts-grid">
+
+      <!-- Post 2 -->
+      <div class="post-card reveal reveal-delay-1" style="--accent:var(--ig)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-1-1">
+            <!-- ACTIVATE: <img src="assets/gifs/verizon-power-rankings-dec24.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">Verizon Power Rankings — NFC #1 Takeover</div>
+              <div class="gif-placeholder-path">assets/gifs/verizon-power-rankings-dec24.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram · 12/24/25</div>
+          </div>
+          <div class="post-rank">#2</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">Verizon · Power Rankings</div>
+          <div class="post-card-title">NFC Takes Over the Top Spot</div>
+          <p class="post-card-caption">An NFC team claiming #1 in Brady's rankings late in the season, just as playoff seeding mattered most. High stakes + surprise factor.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,991,434</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip ig"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 3 -->
+      <div class="post-card reveal reveal-delay-2" style="--accent:var(--fb)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-1-1">
+            <!-- ACTIVATE: <img src="assets/gifs/aws-playoff-odds-jan1.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">AWS Playoff Odds — NFC Picture Jan 1</div>
+              <div class="gif-placeholder-path">assets/gifs/aws-playoff-odds-jan1.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook · 1/1/26</div>
+          </div>
+          <div class="post-rank">#3</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">AWS · Playoff Odds</div>
+          <div class="post-card-title">NFC Playoff Picture — Wild Ride</div>
+          <p class="post-card-caption">Final week of the regular season. Every NFC fan needed to see this. The #1 Facebook post in the entire dataset.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,559,412</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip fb"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 4 -->
+      <div class="post-card reveal reveal-delay-3" style="--accent:var(--ig)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-4-5">
+            <!-- ACTIVATE: <img src="assets/gifs/verizon-lfg-crosskey.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">Verizon LFG — Jacory Crosskey 7th Round Pick</div>
+              <div class="gif-placeholder-path">assets/gifs/verizon-lfg-crosskey.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram · 10/5/25</div>
+          </div>
+          <div class="post-rank">#4</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">Verizon · LFG</div>
+          <div class="post-card-title">7th-Round Pick LFG Win</div>
+          <p class="post-card-caption">Jacory Crosskey named Brady's LFG Player of the Game. Underdog narrative + Brady's personal interaction = the formula.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,519,064</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip ig"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 5 -->
+      <div class="post-card reveal reveal-delay-1" style="--accent:var(--gold)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-1-1">
+            <!-- ACTIVATE: <img src="assets/gifs/gmc-bts-playoff-bubble.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">GMC BTS — Playoff Bubble Predictions</div>
+              <div class="gif-placeholder-path">assets/gifs/gmc-bts-playoff-bubble.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram · 12/16/25</div>
+          </div>
+          <div class="post-rank">#5</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">GMC · NFL Sunday BTS</div>
+          <div class="post-card-title">Kickoff Crew Predicts Bubble Teams</div>
+          <p class="post-card-caption">FOX NFL Kickoff crew called playoff in/out for bubble teams. Stakes + opinions + the right week = 1.5M views.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,518,597</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip ig"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 6 -->
+      <div class="post-card reveal reveal-delay-2" style="--accent:var(--ig)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-4-5">
+            <!-- ACTIVATE: <img src="assets/gifs/verizon-lfg-daniels-mom.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">Verizon LFG — Jayden Daniels' Mom Prediction</div>
+              <div class="gif-placeholder-path">assets/gifs/verizon-lfg-daniels-mom.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram · 9/7/25</div>
+          </div>
+          <div class="post-rank">#6</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">Verizon · LFG</div>
+          <div class="post-card-title">Jayden Daniels' Mom Called It</div>
+          <p class="post-card-caption">His mom told Brady he'd win LFG before the game. She was right. The human detail made it impossible not to share.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,150,472</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip ig"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post 7 -->
+      <div class="post-card reveal reveal-delay-3" style="--accent:var(--ig)">
+        <div class="post-card-media">
+          <div class="gif-slot ratio-4-5">
+            <!-- ACTIVATE: <img src="assets/gifs/verizon-lfg-jj-mccarthy.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF Placeholder</div>
+              <div class="gif-placeholder-title">Verizon LFG — JJ McCarthy Vikings</div>
+              <div class="gif-placeholder-path">assets/gifs/verizon-lfg-jj-mccarthy.gif</div>
+            </div>
+            <div class="gif-badge" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram · 11/2/25</div>
+          </div>
+          <div class="post-rank">#7</div>
+        </div>
+        <div class="post-card-body">
+          <div class="post-card-sponsor">Verizon · LFG</div>
+          <div class="post-card-title">JJ McCarthy — Blood, Sweat & State Pride</div>
+          <p class="post-card-caption">"There's a lot of blood, sweat and tears shed in this state… LFG!" — the quote-led formula at its best.</p>
+          <div class="post-card-footer">
+            <div>
+              <div class="post-views">1,141,877</div>
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;">VIEWS</div>
+            </div>
+            <span class="platform-chip ig"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .posts-grid -->
+  </section>
+
+  <!-- ── SPONSOR SPOTLIGHTS ─────────────────────────── -->
+  <section class="section" style="--accent:var(--purple); border-top:1px solid var(--border)">
+    <div class="section-label reveal">
+      <div class="section-label-line" style="background:var(--purple)"></div>
+      <div class="section-label-text" style="color:var(--purple)">Sponsor Spotlights</div>
+      <div class="section-label-num">8 Sponsors · Best Moments</div>
+    </div>
+    <h2 class="section-title reveal" style="--accent:var(--purple)">One Defining Moment<br>Per <em>Sponsor</em></h2>
+    <p class="section-intro reveal reveal-delay-1">The standout content from each partner — the post, the format, or the moment that best illustrated what their campaign delivered this season.</p>
+
+    <div class="spotlight-grid">
+
+      <!-- Verizon -->
+      <div class="spotlight-card reveal" style="--accent:var(--red)">
+        <div class="spotlight-media">
+          <div class="gif-slot ratio-9-16" style="height:100%;min-height:130px;">
+            <!-- ACTIVATE: <img src="assets/gifs/verizon-spotlight.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF · Best Verizon Post</div>
+              <div class="gif-placeholder-path">assets/gifs/verizon-spotlight.gif</div>
+            </div>
+          </div>
+        </div>
+        <div class="spotlight-body">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);"></div>
+          <div>
+            <div class="spotlight-sponsor" style="color:var(--red)">Verizon</div>
+            <div class="spotlight-label">LFG Player of the Game</div>
+            <p class="spotlight-insight">The LFG franchise averaged <strong style="color:var(--text)">812K per Instagram post</strong> — the highest content/platform combination in the dataset. The formula: Brady asks a real question, player delivers a genuine quote, copy leads with the athlete's words. Every LFG post above 1M views follows this exactly.</p>
+          </div>
+          <div class="spotlight-stats">
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--red)">49.8M</div>
+              <div class="spotlight-stat-key">Season Views</div>
+            </div>
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--red)">332.1%</div>
+              <div class="spotlight-stat-key">Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GMC -->
+      <div class="spotlight-card reveal reveal-delay-1" style="--accent:var(--gold)">
+        <div class="spotlight-media">
+          <div class="gif-slot ratio-9-16" style="height:100%;min-height:130px;">
+            <!-- ACTIVATE: <img src="assets/gifs/gmc-spotlight.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF · Best GMC Post</div>
+              <div class="gif-placeholder-path">assets/gifs/gmc-spotlight.gif</div>
+            </div>
+          </div>
+        </div>
+        <div class="spotlight-body">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold);"></div>
+          <div>
+            <div class="spotlight-sponsor" style="color:var(--gold)">GMC</div>
+            <div class="spotlight-label">NFL Sunday BTS — Challenge Format</div>
+            <p class="spotlight-insight">The #1 post of the entire season. The <strong style="color:var(--text)">challenge/game format</strong> — putting legends in a self-deprecating physical situation — is GMC's unlock. The wide variance in BTS (1K to 2.9M) tells you this format's ceiling is exceptional when the concept is strong.</p>
+          </div>
+          <div class="spotlight-stats">
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val">12.5M</div>
+              <div class="spotlight-stat-key">BTS Views</div>
+            </div>
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val">708.6%</div>
+              <div class="spotlight-stat-key">Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Honda -->
+      <div class="spotlight-card reveal reveal-delay-2" style="--accent:var(--blue)">
+        <div class="spotlight-media">
+          <div class="gif-slot ratio-9-16" style="height:100%;min-height:130px;">
+            <!-- ACTIVATE: <img src="assets/gifs/honda-mahomes-mountain.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF · Mahomes Mountain Series</div>
+              <div class="gif-placeholder-path">assets/gifs/honda-mahomes-mountain.gif</div>
+            </div>
+          </div>
+        </div>
+        <div class="spotlight-body">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue);"></div>
+          <div>
+            <div class="spotlight-sponsor" style="color:var(--blue)">Honda</div>
+            <div class="spotlight-label">FTF Clips — Mahomes Mountain</div>
+            <p class="spotlight-insight"><strong style="color:var(--text)">Mahomes Mountain is the branded content benchmark.</strong> A serialized weekly IP — sticky name, visual hook, weekly stakes — averaged 105K per TikTok post. The highest delivery of any sponsor at 594.9%. This is what branded franchise content looks like.</p>
+          </div>
+          <div class="spotlight-stats">
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--blue)">10.1M</div>
+              <div class="spotlight-stat-key">Season Views</div>
+            </div>
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--blue)">594.9%</div>
+              <div class="spotlight-stat-key">Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AWS -->
+      <div class="spotlight-card reveal reveal-delay-3" style="--accent:var(--teal)">
+        <div class="spotlight-media">
+          <div class="gif-slot ratio-9-16" style="height:100%;min-height:130px;">
+            <!-- ACTIVATE: <img src="assets/gifs/aws-playoff-odds-spotlight.gif" alt="..."> -->
+            <div class="gif-placeholder">
+              <div class="gif-placeholder-icon">▶</div>
+              <div class="gif-placeholder-label">GIF · AWS Playoff Odds</div>
+              <div class="gif-placeholder-path">assets/gifs/aws-playoff-odds-spotlight.gif</div>
+            </div>
+          </div>
+        </div>
+        <div class="spotlight-body">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--teal);"></div>
+          <div>
+            <div class="spotlight-sponsor" style="color:var(--teal)">AWS</div>
+            <div class="spotlight-label">NextGenStats Playoff Odds</div>
+            <p class="spotlight-insight">Playoff Odds averaged <strong style="color:var(--text)">394K per post</strong> — the highest of any AWS label. The key insight: timing is everything. The Jan 1 post (1.56M views) vs. an early-season post (29K) is a 50x swing. Same format, different moment.</p>
+          </div>
+          <div class="spotlight-stats">
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--teal)">7.9M</div>
+              <div class="spotlight-stat-key">Playoff Odds Views</div>
+            </div>
+            <div class="spotlight-stat">
+              <div class="spotlight-stat-val" style="color:var(--teal)">227.4%</div>
+              <div class="spotlight-stat-key">Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .spotlight-grid -->
+  </section>
+
+  <!-- ── CONTENT PATTERNS ───────────────────────────── -->
+  <section class="section" style="--accent:var(--green); border-top:1px solid var(--border)">
+    <div class="section-label reveal">
+      <div class="section-label-line" style="background:var(--green)"></div>
+      <div class="section-label-text" style="color:var(--green)">Content Intelligence</div>
+      <div class="section-label-num">8 Patterns from 815 Posts</div>
+    </div>
+    <h2 class="section-title reveal" style="--accent:var(--green)">What the Data <em>Tells Us</em></h2>
+    <p class="section-intro reveal reveal-delay-1">Eight confirmed patterns extracted from post-level performance data. These are the content laws of the 2025 NFL season on FOX Sports social.</p>
+
+    <div class="patterns-grid">
+
+      <div class="pattern-card reveal" style="--accent:var(--gold)">
+        <div class="pattern-num" aria-hidden="true">01</div>
+        <div class="pattern-icon">💬</div>
+        <div class="pattern-title">Quotes Outperform Descriptions</div>
+        <p class="pattern-body">LFG posts that <strong>lead the caption with a direct athlete pull quote in quotation marks</strong> consistently outperform description-led captions. Zero cost to implement. Rewrite the caption playbook.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-1" style="--accent:var(--ig)">
+        <div class="pattern-num" aria-hidden="true">02</div>
+        <div class="pattern-icon">📸</div>
+        <div class="pattern-title">Instagram Is the Engine</div>
+        <p class="pattern-body">Instagram delivered <strong>55.7% of all season views</strong> at a 229K average per post. LFG on Instagram averaged 812K — the single best content/platform combination in the dataset. Protect this at all costs.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-2" style="--accent:var(--tt)">
+        <div class="pattern-num" aria-hidden="true">03</div>
+        <div class="pattern-icon">🎵</div>
+        <div class="pattern-title">TikTok Has the Ceiling</div>
+        <p class="pattern-body">The #1 post of the year was TikTok. <strong>Native-feeling challenge formats, humor, and crew interaction</strong> unlock viral reach that no other platform can match. But repurposed clips fail hard — the algorithm knows the difference.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-3" style="--accent:var(--gold)">
+        <div class="pattern-num" aria-hidden="true">04</div>
+        <div class="pattern-icon">📅</div>
+        <div class="pattern-title">Sunday Is Premium Real Estate</div>
+        <p class="pattern-body">Sunday posts averaged <strong>149K views</strong> — the highest of any day. Only 21% of posts published on Sunday. The highest-leverage publishing window is the most underutilized window in the entire dataset.</p>
+      </div>
+
+      <div class="pattern-card reveal" style="--accent:var(--teal)">
+        <div class="pattern-num" aria-hidden="true">05</div>
+        <div class="pattern-icon">⏱</div>
+        <div class="pattern-title">Timing Multiplies Performance</div>
+        <p class="pattern-body">AWS Playoff Odds in January averaged <strong>10x the views</strong> of early-season posts. Same format, same sponsor, different stakes. When fans feel the moment, engagement follows. Schedule to the calendar, not the content calendar.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-1" style="--accent:var(--blue)">
+        <div class="pattern-num" aria-hidden="true">06</div>
+        <div class="pattern-icon">🔁</div>
+        <div class="pattern-title">Serialized Franchises Win Consistently</div>
+        <p class="pattern-body">Mahomes Mountain (Honda) and LFG (Verizon) are recurring formats with <strong>named concepts, weekly stakes, and a loyal audience</strong>. These outperform one-off branded content by 3–5x. The brand becomes part of the ritual.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-2" style="--accent:var(--red)">
+        <div class="pattern-num" aria-hidden="true">07</div>
+        <div class="pattern-icon">📺</div>
+        <div class="pattern-title">YouTube Needs a Different Strategy</div>
+        <p class="pattern-body"><strong>13 of the bottom 15 posts in the dataset are YouTube.</strong> Every one shares the same boilerplate "download the FOX Sports App" copy. YouTube is a search engine, not a social feed. It needs SEO titles, thumbnails, and long-form content to perform.</p>
+      </div>
+
+      <div class="pattern-card reveal reveal-delay-3" style="--accent:var(--orange)">
+        <div class="pattern-num" aria-hidden="true">08</div>
+        <div class="pattern-icon">🎭</div>
+        <div class="pattern-title">Underdog Stories Drive Shares</div>
+        <p class="pattern-body">The highest-performing LFG posts feature <strong>unexpected players in unexpected moments</strong> — a 7th-round pick, a mom's prediction, a first-time winner. Star players perform well; underdog moments go viral. Plan for the surprise.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div><!-- .page-wrap -->
+
+<!-- ── FOOTER ────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="footer-brand">
+    <img src="assets/images/FOX_NFL.png" alt="FOX NFL" class="footer-logo">
+    <span class="footer-text">Season Content Recap · Internal Use Only</span>
+  </div>
+  <div class="footer-right">FOX Sports Digital &nbsp;·&nbsp; NFL Season 2025–26</div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ─────────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>

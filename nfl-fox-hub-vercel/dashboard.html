@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL on FOX — Social Sponsorship Analytics 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  /* ── DESIGN TOKENS ── */
+  :root {
+    --bg:           #0a0a0f;
+    --glass:        rgba(18, 18, 32, 0.75);
+    --glass2:       rgba(25, 25, 45, 0.6);
+    --border:       rgba(255,255,255,0.07);
+    --border-bright:rgba(255,255,255,0.15);
+    --gold:         #FFD100;
+    --gold-dim:     rgba(255,209,0,0.15);
+    --blue:         #3B82F6;
+    --green:        #22c55e;
+    --green-dim:    rgba(34,197,94,0.12);
+    --red:          #ef4444;
+    --orange:       #f97316;
+    --purple:       #a855f7;
+    --text:         #f0f0f8;
+    --text2:        #8888aa;
+    --text3:        #555570;
+    --ig:           #e1306c;
+    --tt:           #69C9D0;
+    --fb:           #4267B2;
+    --yt:           #FF0000;
+
+    /* Chart scale constants */
+    --chart-grid:   rgba(255,255,255,0.04);
+    --chart-tick:   #8888aa;
+  }
+
+  /* ── RESET ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient glow orbs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    top: -20%; left: -10%;
+    width: 60%; height: 60%;
+    background: radial-gradient(ellipse, rgba(255,209,0,0.04) 0%, transparent 70%);
+  }
+  body::after {
+    bottom: -20%; right: -10%;
+    width: 50%; height: 50%;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.05) 0%, transparent 70%);
+  }
+
+  /* ── LAYOUT ── */
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px 28px 60px;
+  }
+
+  /* ── GLASS CARD (shared base) ── */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); /* FIX: Safari support */
+    transition: border-color 0.2s ease;
+  }
+  .card:hover { border-color: var(--border-bright); }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    letter-spacing: 0.03em;
+    line-height: 1;
+  }
+  .header-title span { color: var(--gold); }
+  .header-meta {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .header-badges { display: flex; gap: 12px; flex-wrap: wrap; }
+  .header-badge {
+    display: flex;
+    align-items: center;
+    padding: 10px 18px;
+  }
+  .badge-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+    line-height: 1;
+    margin-right: 10px;
+  }
+  .badge-num.green { color: var(--green); }
+  .badge-label { font-size: 11px; color: var(--text2); line-height: 1.4; }
+  .badge-label strong { display: block; color: var(--text); font-size: 12px; }
+
+  /* ── FILTERS ── */
+  #filter-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+    padding-right: 4px;
+  }
+  /* FIX: separate background-color from background-image so hover doesn't erase arrow */
+  select {
+    background-color: var(--glass);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 32px 8px 12px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 140px;
+  }
+  select:hover, select:focus {
+    border-color: var(--gold);
+    outline: none;
+    background-color: rgba(255,209,0,0.04);
+  }
+  select option { background: #1a1a2e; }
+
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-reset:hover { border-color: var(--border-bright); color: var(--text); }
+  .filter-divider { width: 1px; height: 28px; background: var(--border); }
+  #filter-status {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ── KPI CARDS ── */
+  #kpi-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--gold));
+    opacity: 0.7;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .kpi-value.gold  { color: var(--gold); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  /* ── CHART GRID ── */
+  #chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-panel { padding: 22px 22px 18px; }
+  .chart-panel.full-width { grid-column: 1 / -1; }
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+  }
+  .panel-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .chart-wrap canvas { max-height: 280px; }
+  .chart-wrap.donut { display: flex; align-items: center; justify-content: center; }
+  .chart-wrap.donut canvas { max-height: 230px; }
+  .chart-wrap.label canvas { max-height: 400px; }
+  .chart-wrap.weekly canvas { max-height: 340px; }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .empty-state-icon { font-size: 32px; opacity: 0.4; }
+
+  /* Platform pills */
+  .platform-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+  }
+  .section-title span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    margin-left: 10px;
+    font-weight: 400;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  /* ── FLIGHT CARDS ── */
+  #flight-tracking-container { padding: 22px 24px; margin-bottom: 16px; }
+  .flight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .flight-card {
+    background: var(--glass2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color 0.2s ease;
+  }
+  .flight-card:hover { border-color: var(--border-bright); }
+  .flight-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .flight-sponsor {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+  }
+  .flight-name { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .flight-meta { text-align: right; }
+  .flight-dates { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+  .flight-revenue { font-size: 11px; color: var(--gold); margin-top: 1px; }
+  .flight-delivery-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .flight-delivery-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .flight-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.03em;
+  }
+  .flight-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    height: 5px;
+    margin: 0 0 10px;
+    overflow: hidden;
+  }
+  .flight-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .flight-stats { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; }
+
+  /* ── TABLES ── */
+  .table-container { padding: 22px 24px; margin-bottom: 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    padding: 0 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th:not(:first-child) { text-align: right; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s ease; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody td { padding: 11px 14px; font-size: 13px; color: var(--text); white-space: nowrap; }
+  tbody td.num {
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .td-primary { font-weight: 600; }
+  .td-secondary { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+  /* CPV / Multiple badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tier-critical { background: rgba(34,197,94,0.15);  color: var(--green);  }
+  .tier-reprice  { background: rgba(59,130,246,0.15);  color: var(--blue);   }
+  .tier-monitor  { background: rgba(255,209,0,0.12);   color: var(--gold);   }
+  .tier-risk     { background: rgba(239,68,68,0.12);   color: var(--red);    }
+
+  /* Delivery progress bar (inside table cell) */
+  .delivery-cell { display: flex; align-items: center; gap: 8px; }
+  .delivery-bg {
+    flex: 1;
+    min-width: 50px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .delivery-fill { height: 100%; border-radius: 2px; }
+  .delivery-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  /* Tier legend pills */
+  .tier-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    #chart-grid { grid-template-columns: 1fr; }
+    .chart-panel.full-width { grid-column: 1; }
+  }
+  @media (max-width: 600px) {
+    .page-wrap { padding: 16px 14px 40px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    #kpi-container { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="header-eyebrow">FOX Sports Digital · Season Analytics</div>
+      <h1 class="header-title">NFL on <span>FOX</span></h1>
+      <div class="header-meta">SOCIAL SPONSORSHIP REPORT &nbsp;·&nbsp; SEP 1, 2025 – JAN 31, 2026 &nbsp;·&nbsp; 153 DAYS</div>
+    </div>
+    <div class="header-badges">
+      <div class="header-badge card" style="border-color:var(--gold-dim)">
+        <div class="badge-num">$5.07M</div>
+        <div class="badge-label">Grand Total Revenue<strong>FY 2025–26</strong></div>
+      </div>
+      <div class="header-badge card" style="border-color:rgba(34,197,94,0.2)">
+        <div class="badge-num green">301.5%</div>
+        <div class="badge-label">Against View Goal<strong>95.8M Views Delivered</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTERS -->
+  <div id="filter-container">
+    <span class="filter-label">Filter</span>
+    <select id="filter-sponsor" aria-label="Filter by sponsor">
+      <option value="ALL">All Sponsors</option>
+    </select>
+    <select id="filter-platform" aria-label="Filter by platform">
+      <option value="ALL">All Platforms</option>
+      <option value="Instagram">Instagram</option>
+      <option value="TikTok">TikTok</option>
+      <option value="Facebook">Facebook</option>
+      <option value="YouTube">YouTube</option>
+    </select>
+    <select id="filter-label" aria-label="Filter by content label">
+      <option value="ALL">All Content Labels</option>
+    </select>
+    <div class="filter-divider"></div>
+    <button class="btn-reset" id="btn-reset" aria-label="Reset all filters">↺ Reset</button>
+    <span id="filter-status"></span>
+  </div>
+
+  <!-- KPIs -->
+  <div id="kpi-container">
+    <div class="kpi-card card" style="--accent:var(--gold)">
+      <div class="kpi-label">Total Views</div>
+      <div class="kpi-value gold" id="kpi-views">—</div>
+      <div class="kpi-sub" id="kpi-views-sub"></div>
+    </div>
+    <div class="kpi-card card" style="--accent:var(--blue)">
+      <div class="kpi-label">Posts</div>
+      <div class="kpi-value" id="kpi-posts">—</div>
+      <div class="kpi-sub" id="kpi-posts-sub"></div>
+    </div>
+    <div class="kpi-card card" style="--accent:var(--green)">
+      <div class="kpi-label">Avg Views / Post</div>
+      <div class="kpi-value green" id="kpi-avg">—</div>
+      <div class="kpi-sub" id="kpi-avg-sub"></div>
+    </div>
+    <div class="kpi-card card" style="--accent:var(--orange)">
+      <div class="kpi-label">Top Platform</div>
+      <div class="kpi-value" id="kpi-top-plat" style="font-size:32px">—</div>
+      <div class="kpi-sub" id="kpi-top-plat-sub"></div>
+    </div>
+    <div class="kpi-card card" style="--accent:var(--purple)">
+      <div class="kpi-label">Top Content Label</div>
+      <div class="kpi-value" id="kpi-top-label" style="font-size:24px;line-height:1.1">—</div>
+      <div class="kpi-sub" id="kpi-top-label-sub"></div>
+    </div>
+  </div>
+
+  <!-- CHART GRID -->
+  <div id="chart-grid">
+    <div class="chart-panel card">
+      <div class="panel-header">
+        <div><div class="panel-title">Platform Performance</div><div class="panel-sub">Total views by platform</div></div>
+      </div>
+      <div class="chart-wrap" id="wrap-platformBar"><canvas id="platformBarChart"></canvas></div>
+    </div>
+
+    <div class="chart-panel card">
+      <div class="panel-header">
+        <div><div class="panel-title">Platform Share</div><div class="panel-sub">% of total views</div></div>
+      </div>
+      <div class="chart-wrap donut" id="wrap-donut"><canvas id="platformDonutChart"></canvas></div>
+      <div class="platform-pills" id="donut-legend"></div>
+    </div>
+
+    <div class="chart-panel card full-width">
+      <div class="panel-header">
+        <div><div class="panel-title">Content Label Performance</div><div class="panel-sub">Average views per post · top 18 labels</div></div>
+      </div>
+      <div class="chart-wrap label" id="wrap-label"><canvas id="labelChart"></canvas></div>
+    </div>
+
+    <div class="chart-panel card full-width">
+      <div class="panel-header">
+        <div><div class="panel-title">Week-Over-Week Views</div><div class="panel-sub">Stacked views by platform across the season</div></div>
+      </div>
+      <div class="chart-wrap weekly" id="wrap-weekly"><canvas id="weeklyChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- FLIGHTS -->
+  <div id="flight-tracking-container" class="card">
+    <h2 class="section-title">Campaign Flights <span>Goal vs. Delivered</span></h2>
+    <div class="flight-grid" id="flight-grid"></div>
+  </div>
+
+  <!-- CPV TABLE -->
+  <div id="cpv-container" class="table-container card">
+    <h2 class="section-title">CPV Analysis <span>Sold vs. Delivered Cost Per View</span></h2>
+    <table>
+      <thead><tr>
+        <th>Campaign</th>
+        <th>Revenue</th>
+        <th>View Goal</th>
+        <th>Delivered</th>
+        <th>Delivery %</th>
+        <th>Sold CPV</th>
+        <th>Delivered CPV</th>
+        <th>Value Multiple</th>
+        <th>Tier</th>
+      </tr></thead>
+      <tbody id="cpv-tbody"></tbody>
+    </table>
+    <div class="tier-legend">
+      <span class="badge tier-critical">● Critical Reprice (4x+)</span>
+      <span class="badge tier-reprice">● Reprice (2x+)</span>
+      <span class="badge tier-monitor">● Monitor (1.1–1.9x)</span>
+      <span class="badge tier-risk">● At Risk / Restructure (1.0x)</span>
+    </div>
+  </div>
+
+  <!-- SPONSOR TABLE -->
+  <div id="sponsor-container" class="table-container card">
+    <h2 class="section-title">Sponsor Breakdown <span>Season Summary</span></h2>
+    <table>
+      <thead><tr>
+        <th>Sponsor</th>
+        <th>Revenue</th>
+        <th>Combined Goal</th>
+        <th>Delivered</th>
+        <th>Delivery</th>
+        <th>Sold CPV</th>
+        <th>Delivered CPV</th>
+        <th>Value Multiple</th>
+        <th>Top Label</th>
+      </tr></thead>
+      <tbody id="sponsor-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">FOX SPORTS DIGITAL &nbsp;·&nbsp; NFL ON FOX &nbsp;·&nbsp; SOCIAL SPONSORSHIP ANALYTICS 2025–26 &nbsp;·&nbsp; CONFIDENTIAL</div>
+</div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════
+// CONSTANTS — named, no magic numbers
+// ══════════════════════════════════════════════════════
+const MAX_BAR_PCT        = 800;   // 800% = 100% bar width for delivery bars
+const MAX_LABEL_COUNT    = 18;    // max labels shown in horizontal bar chart
+const BAR_SCALE_DIVISOR  = 6;     // delivery bar pct → visual width divisor
+
+// Platform key maps — used throughout for consistent field access
+// PLAT_V_MAP → per-platform VIEW TOTAL fields on label records
+// PLAT_P_MAP → per-platform POST COUNT fields on label records
+const PLAT_V_MAP   = { Instagram:'igV', TikTok:'ttV', Facebook:'fbV', YouTube:'ytV' };
+const PLAT_P_MAP   = { Instagram:'igP', TikTok:'ttP', Facebook:'fbP', YouTube:'ytP' };
+// PLAT_KEY_MAP retained for weekly chart data field access (weekly data still uses ig/tt/fb/yt)
+const PLAT_KEY_MAP = { Instagram:'ig',  TikTok:'tt',  Facebook:'fb',  YouTube:'yt'  };
+const PLAT_NAMES   = Object.keys(PLAT_KEY_MAP);
+const PLAT_COLORS  = { Instagram:'#e1306c', TikTok:'#69C9D0', Facebook:'#4267B2', YouTube:'#FF0000' };
+
+// FIX: shared chart axis style — was copy-pasted 4× across chart functions
+const AXIS_STYLE = {
+  grid:  { color: 'rgba(255,255,255,0.04)' },
+  ticks: { color: '#8888aa', font: { family: "'DM Mono', monospace", size: 11 } }
+};
+const CHART_ANIM    = { duration: 700, easing: 'easeInOutQuart' };
+const TOOLTIP_STYLE = {
+  backgroundColor: 'rgba(10,10,20,0.95)',
+  titleFont:   { family: "'Bebas Neue', sans-serif", size: 14 },
+  bodyFont:    { family: "'DM Mono', monospace",     size: 11 },
+  borderColor: 'rgba(255,255,255,0.1)',
+  borderWidth: 1,
+  padding: 10
+};
+
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const DB = Object.freeze({
+  season: { totalViews:95836191, totalPosts:815, goal:31784908, delivPct:301.5, revenue:4061986, grandRevenue:5074893 },
+
+  platforms: [
+    { name:'Instagram', posts:233, views:53432857, avg:229325 },
+    { name:'TikTok',    posts:207, views:20023171, avg:96730  },
+    { name:'Facebook',  posts:228, views:15526624, avg:68099  },
+    { name:'YouTube',   posts:147, views:6853539,  avg:46623  }
+  ],
+
+  // Authoritative campaign-level delivered totals — used for KPI when sponsor filter is active.
+  // Note: label-level view totals may not sum identically to these figures; they derive from
+  // different report sections/exports. Campaign totals here are the authoritative source.
+  sponsors: [
+    { name:'Verizon',     revenue:1800000, goal:15000000, delivered:49814966, pct:332.1, soldCpv:0.12, delivCpv:0.04, multiple:4.0, topLabel:'LFG'           },
+    { name:'GMC',         revenue:365000,  goal:2433334,  delivered:13277174, pct:545.6, soldCpv:0.15, delivCpv:0.03, multiple:5.5, topLabel:'NFL Sunday BTS' },
+    { name:'Honda',       revenue:255000,  goal:1700000,  delivered:10112556, pct:594.9, soldCpv:0.15, delivCpv:0.03, multiple:6.0, topLabel:'FTF Clips'      },
+    { name:'AWS',         revenue:748000,  goal:6233333,  delivered:14177136, pct:227.4, soldCpv:0.12, delivCpv:0.05, multiple:2.3, topLabel:'Playoff Odds'   },
+    { name:'Acura',       revenue:170000,  goal:1133333,  delivered:2594502,  pct:228.9, soldCpv:0.15, delivCpv:0.07, multiple:2.1, topLabel:'FTF Clips'      },
+    { name:'Oakley Meta', revenue:348986,  goal:2326574,  delivered:2609844,  pct:112.2, soldCpv:0.15, delivCpv:0.13, multiple:1.1, topLabel:'POV Content'    },
+    { name:'Walmart',     revenue:275000,  goal:2291667,  delivered:2563904,  pct:111.9, soldCpv:0.12, delivCpv:0.11, multiple:1.1, topLabel:'Custom Content' },
+    { name:'USAA',        revenue:100000,  goal:666667,   delivered:668117,   pct:100.2, soldCpv:0.15, delivCpv:0.15, multiple:1.0, topLabel:'Linear Rip'     }
+  ],
+
+  campaigns: [
+    { sponsor:'GMC',         flight:'All-Access',  revenue:265000,  goal:1766667,  delivered:12518620, pct:708.6, soldCpv:0.15, delivCpv:0.02, multiple:7.5, tier:'critical', dates:'9/6/25–12/28/25'  },
+    { sponsor:'Honda',       flight:'',            revenue:255000,  goal:1700000,  delivered:10112556, pct:594.9, soldCpv:0.15, delivCpv:0.03, multiple:6.0, tier:'critical', dates:'10/6/25–1/31/26'  },
+    { sponsor:'AWS',         flight:"Q1 '26",      revenue:124600,  goal:1038333,  delivered:4567009,  pct:439.8, soldCpv:0.12, delivCpv:0.03, multiple:4.0, tier:'critical', dates:'1/1/26–1/31/26'   },
+    { sponsor:'Verizon',     flight:'2025',        revenue:1315000, goal:10958333, delivered:44721231, pct:408.1, soldCpv:0.12, delivCpv:0.03, multiple:4.0, tier:'critical', dates:'9/1/25–12/31/25'  },
+    { sponsor:'AWS',         flight:"Q4 '25",      revenue:498800,  goal:4156667,  delivered:8508213,  pct:204.7, soldCpv:0.12, delivCpv:0.06, multiple:2.0, tier:'reprice',  dates:'10/1/25–12/31/25' },
+    { sponsor:'Acura',       flight:'',            revenue:170000,  goal:1133333,  delivered:2594502,  pct:228.9, soldCpv:0.15, delivCpv:0.07, multiple:2.1, tier:'reprice',  dates:'9/1/25–10/5/25'   },
+    { sponsor:'Verizon',     flight:"Q1 '26",      revenue:485000,  goal:4041667,  delivered:5093735,  pct:126.0, soldCpv:0.12, delivCpv:0.10, multiple:1.2, tier:'monitor',  dates:'1/1/26–1/31/26'   },
+    { sponsor:'Walmart',     flight:'',            revenue:275000,  goal:2291667,  delivered:2563904,  pct:111.9, soldCpv:0.12, delivCpv:0.11, multiple:1.1, tier:'monitor',  dates:'11/27/25–12/31/25'},
+    { sponsor:'AWS',         flight:"Q3 '25",      revenue:124600,  goal:1038333,  delivered:1101914,  pct:106.1, soldCpv:0.12, delivCpv:0.11, multiple:1.1, tier:'monitor',  dates:'9/1/25–9/30/25'   },
+    { sponsor:'GMC',         flight:'Extra Mile',  revenue:100000,  goal:666667,   delivered:758554,   pct:113.8, soldCpv:0.15, delivCpv:0.13, multiple:1.1, tier:'monitor',  dates:'9/6/25–12/28/25'  },
+    { sponsor:'Oakley Meta', flight:'',            revenue:348986,  goal:2326574,  delivered:2609844,  pct:112.2, soldCpv:0.15, delivCpv:0.13, multiple:1.1, tier:'monitor',  dates:'11/16/25–1/31/26' },
+    { sponsor:'USAA',        flight:'2025',        revenue:100000,  goal:666667,   delivered:668117,   pct:100.2, soldCpv:0.15, delivCpv:0.15, multiple:1.0, tier:'risk',     dates:'11/19/25'          }
+  ],
+
+  // Per-label data: all view figures are TOTALS (not averages), verified directly from the
+  // "Video Views & Performance by Content Label" table in the v3 report.
+  // Fields: fbV/igV/ttV/ytV = platform view totals; fbP/igP/ttP/ytP = platform post counts.
+  // total = fbV+igV+ttV+ytV (verified to match report); posts = sum of platform post counts.
+  labels: [
+    // ── Verizon ──────────────────────────────────────────────────────────────
+    { label:'Verizon LFG',        sponsor:'Verizon',
+      fbV:2814029,fbP:19, igV:15420394,igP:19, ttV:2278745,ttP:15, ytV:153835,ytP:2,
+      total:20667003, posts:55 },
+    { label:'Verizon Power Rank', sponsor:'Verizon',
+      fbV:2099583,fbP:18, igV:10922616,igP:18, ttV:2326418,ttP:18, ytV:331128,ytP:2,
+      total:15679745, posts:56 },
+    { label:'Verizon Story Time', sponsor:'Verizon',
+      fbV:881816,fbP:20,  igV:6662790,igP:20,  ttV:1416233,ttP:20, ytV:3725628,ytP:41,
+      total:12686467, posts:101 },
+    { label:'Verizon Mailbag',    sponsor:'Verizon',
+      fbV:186068,fbP:2,   igV:402639,igP:4,    ttV:74359,ttP:3,    ytV:67021,ytP:2,
+      total:730087, posts:11 },
+    // ── AWS ──────────────────────────────────────────────────────────────────
+    { label:'AWS Playoff Odds',   sponsor:'AWS',
+      fbV:2668969,fbP:7,  igV:4280287,igP:7,   ttV:931268,ttP:6,   ytV:0,ytP:0,
+      total:7880524, posts:20 },
+    { label:'AWS Next Gen Stats', sponsor:'AWS',
+      fbV:1061664,fbP:10, igV:1901480,igP:10,  ttV:1323289,ttP:6,  ytV:0,ytP:0,
+      total:4286433, posts:26 },
+    { label:'AWS Longest TD',     sponsor:'AWS',
+      fbV:314148,fbP:15,  igV:2057537,igP:15,  ttV:686574,ttP:14,  ytV:0,ytP:0,
+      total:3058259, posts:44 },
+    { label:'AWS Linear Rip',     sponsor:'AWS',
+      fbV:81694,fbP:17,   igV:899188,igP:16,   ttV:0,ttP:0,        ytV:0,ytP:0,
+      total:980882, posts:33 },
+    { label:'AWS Fastest Ball',   sponsor:'AWS',
+      fbV:75710,fbP:5,    igV:284108,igP:5,    ttV:47617,ttP:5,    ytV:0,ytP:0,
+      total:407435, posts:15 },
+    // ── GMC ──────────────────────────────────────────────────────────────────
+    { label:'GMC NFL Sunday BTS', sponsor:'GMC',
+      fbV:1468704,fbP:22, igV:5156179,igP:22,  ttV:5370513,ttP:22, ytV:523224,ytP:17,
+      total:12518620, posts:83 },
+    { label:'GMC Extra Mile',     sponsor:'GMC',
+      fbV:167310,fbP:6,   igV:508251,igP:6,    ttV:38549,ttP:6,    ytV:26452,ytP:5,
+      total:740562, posts:23 },
+    // ── Honda ─────────────────────────────────────────────────────────────────
+    { label:'Honda FTF Clips',    sponsor:'Honda',
+      fbV:1225123,fbP:35, igV:1598393,igP:38,  ttV:3382900,ttP:38, ytV:1195071,ytP:32,
+      total:7401487, posts:143 },
+    { label:'Honda Hero of Week', sponsor:'Honda',
+      fbV:129515,fbP:13,  igV:719561,igP:13,   ttV:575955,ttP:13,  ytV:37515,ytP:7,
+      total:1462546, posts:46 },
+    // ── Acura ─────────────────────────────────────────────────────────────────
+    { label:'Acura FTF Clips',    sponsor:'Acura',
+      fbV:434112,fbP:10,  igV:849936,igP:10,   ttV:708989,ttP:10,  ytV:252054,ytP:10,
+      total:2245091, posts:40 },
+    { label:'Acura Game Changer', sponsor:'Acura',
+      fbV:26986,fbP:4,    igV:238738,igP:4,    ttV:75483,ttP:4,    ytV:7267,ytP:4,
+      total:348474, posts:16 },
+    // ── Oakley Meta ───────────────────────────────────────────────────────────
+    { label:'Oakley POV Content', sponsor:'Oakley Meta',
+      fbV:476123,fbP:18,  igV:1255885,igP:20,  ttV:310634,ttP:21,  ytV:88644,ytP:18,
+      total:2131286, posts:77 },
+    { label:'Oakley Linear Rip',  sponsor:'Oakley Meta',
+      fbV:125621,fbP:2,   igV:51561,igP:1,     ttV:209346,ttP:1,   ytV:5462,ytP:2,
+      total:391990, posts:6 },
+    // ── USAA ──────────────────────────────────────────────────────────────────
+    { label:'USAA Linear Rip',    sponsor:'USAA',
+      fbV:646966,fbP:1,   igV:17932,igP:1,     ttV:2570,ttP:1,     ytV:549,ytP:1,
+      total:668017, posts:4 },
+    // ── Walmart ───────────────────────────────────────────────────────────────
+    { label:'Walmart Custom',     sponsor:'Walmart',
+      fbV:1346231,fbP:4,  igV:400853,igP:4,    ttV:808262,ttP:4,   ytV:8558,ytP:4,
+      total:2563904, posts:16 }
+  ],
+
+  weekly: [
+    { week:'W0',  ig:173279,  tt:304387,  fb:164669,  yt:25697  },
+    { week:'W1',  ig:3896195, tt:374869,  fb:123852,  yt:168144 },
+    { week:'W2',  ig:3251814, tt:649818,  fb:793382,  yt:212510 },
+    { week:'W3',  ig:1947468, tt:475933,  fb:462042,  yt:131351 },
+    { week:'W4',  ig:2266411, tt:576681,  fb:303222,  yt:113314 },
+    { week:'W5',  ig:3008667, tt:783391,  fb:541605,  yt:100812 },
+    { week:'W6',  ig:3285463, tt:3649763, fb:382924,  yt:145595 },
+    { week:'W7',  ig:2797732, tt:1203799, fb:666000,  yt:156590 },
+    { week:'W8',  ig:3951355, tt:1224081, fb:722236,  yt:298063 },
+    { week:'W9',  ig:3271765, tt:561703,  fb:233993,  yt:224101 },
+    { week:'W10', ig:1564506, tt:763160,  fb:1235141, yt:385537 },
+    { week:'W11', ig:2985279, tt:561573,  fb:971612,  yt:812566 },
+    { week:'W12', ig:3365884, tt:1227424, fb:1800822, yt:640101 },
+    { week:'W13', ig:1413267, tt:548206,  fb:359227,  yt:322899 },
+    { week:'W14', ig:1328635, tt:463339,  fb:242593,  yt:433816 },
+    { week:'W15', ig:3536987, tt:2180614, fb:1407280, yt:766902 },
+    { week:'W16', ig:2986038, tt:1069949, fb:701107,  yt:748230 },
+    { week:'W17', ig:2734392, tt:966259,  fb:2049007, yt:309216 },
+    { week:'W18', ig:1359840, tt:723278,  fb:550478,  yt:327371 },
+    { week:'W19', ig:1645750, tt:650782,  fb:294596,  yt:318290 },
+    { week:'W20', ig:967930,  tt:492419,  fb:475860,  yt:61686  },
+    { week:'W21', ig:1482042, tt:370605,  fb:568634,  yt:80867  }
+  ]
+});
+
+// ══════════════════════════════════════════════════════
+// STATE — single consolidated object (was 4 scattered globals)
+// ══════════════════════════════════════════════════════
+const state = {
+  sponsor:  'ALL',
+  platform: 'ALL',
+  label:    'ALL',
+  charts:   {}   // keyed by chart ID
+};
+
+// ══════════════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════════════
+const fmt = n => {
+  if (typeof n !== 'number' || isNaN(n)) return '—';
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1e3) return Math.round(n / 1e3) + 'K';
+  return n.toLocaleString();
+};
+const fmtFull  = n => (typeof n === 'number' ? n.toLocaleString() : '—');
+const fmtMoney = n => '$' + (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : Math.round(n / 1e3) + 'K');
+const fmtCPV   = n => (typeof n === 'number' ? '$' + n.toFixed(2) : '—');
+
+// FIX: unified pct → color (was defined identically in 2 different render functions)
+const pctColor = p =>
+  p >= 400 ? '#22c55e' :
+  p >= 200 ? '#3B82F6' :
+  p >= 115 ? '#FFD100' :
+  p >= 100 ? '#f97316' : '#ef4444';
+
+// FIX: single tier classifier handling both string keys and numeric multiples
+// (was two separate functions: tierClass(string) and multClass(number))
+const tierCSS = input => {
+  const n = typeof input === 'number'
+    ? (input >= 4 ? 'critical' : input >= 2 ? 'reprice' : input > 1 ? 'monitor' : 'risk')
+    : input;
+  return { critical:'tier-critical', reprice:'tier-reprice', monitor:'tier-monitor', risk:'tier-risk' }[n] || 'tier-monitor';
+};
+const tierLabel = input => {
+  const n = typeof input === 'number'
+    ? (input >= 4 ? 'critical' : input >= 2 ? 'reprice' : input > 1 ? 'monitor' : 'risk')
+    : input;
+  return { critical:'Critical Reprice', reprice:'Reprice', monitor:'Monitor', risk:'At Risk' }[n] || 'Monitor';
+};
+
+// FIX: delivery bar % capped using named constant (was magic number 6)
+const delivBarPct = p => Math.min(100, p / BAR_SCALE_DIVISOR);
+
+// FIX: flight bar % using named constant (was magic number 800)
+const flightBarPct = p => Math.min(100, (p / MAX_BAR_PCT) * 100);
+
+// Get per-platform average for a label given current platform filter.
+// Computes from per-platform view totals and post counts (not pre-stored avg values)
+// to ensure consistency across all filter combinations.
+const labelAvgForFilter = label => {
+  if (state.platform === 'ALL') {
+    return label.posts > 0 ? Math.round(label.total / label.posts) : 0;
+  }
+  const views = label[PLAT_V_MAP[state.platform]] ?? 0;
+  const posts = label[PLAT_P_MAP[state.platform]] ?? 0;
+  return posts > 0 ? Math.round(views / posts) : 0;
+};
+
+// ══════════════════════════════════════════════════════
+// CHART HELPERS
+// ══════════════════════════════════════════════════════
+function destroyChart(id) {
+  if (state.charts[id]) {
+    state.charts[id].destroy();
+    delete state.charts[id];
+  }
+}
+
+function showEmptyState(wrapperId, message = 'No data for current filters') {
+  const wrap = document.getElementById(wrapperId);
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-state-icon">◎</div>
+      <span>${message}</span>
+    </div>`;
+}
+
+function restoreCanvas(wrapperId, canvasId) {
+  const wrap = document.getElementById(wrapperId);
+  if (!wrap) return null;
+  let canvas = document.getElementById(canvasId);
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = canvasId;
+    wrap.innerHTML = '';
+    wrap.appendChild(canvas);
+  }
+  return canvas.getContext('2d');
+}
+
+// ══════════════════════════════════════════════════════
+// FILTER DATA
+// ══════════════════════════════════════════════════════
+function getFilteredLabels() {
+  return DB.labels.filter(l =>
+    (state.sponsor  === 'ALL' || l.sponsor === state.sponsor) &&
+    (state.label    === 'ALL' || l.label   === state.label)
+  );
+}
+
+function getFilteredPlatforms() {
+  return state.platform === 'ALL'
+    ? DB.platforms
+    : DB.platforms.filter(p => p.name === state.platform);
+}
+
+// ══════════════════════════════════════════════════════
+// SETUP FILTERS
+// ══════════════════════════════════════════════════════
+function setupFilters() {
+  const sponsorSel = document.getElementById('filter-sponsor');
+  [...new Set(DB.campaigns.map(c => c.sponsor))].sort().forEach(s => {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s;
+    sponsorSel.appendChild(o);
+  });
+
+  const labelSel = document.getElementById('filter-label');
+  DB.labels.slice().sort((a, b) => b.avg - a.avg).forEach(l => {
+    const o = document.createElement('option');
+    o.value = l.label;
+    o.textContent = l.label;
+    labelSel.appendChild(o);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// UPDATE KPIs
+// ══════════════════════════════════════════════════════
+function updateKPIs(filteredLabels) {
+  let totalViews = 0, totalPosts = 0;
+
+  const sponsorSelected  = state.sponsor  !== 'ALL';
+  const platformSelected = state.platform !== 'ALL';
+  const labelSelected    = state.label    !== 'ALL';
+
+  if (!sponsorSelected && !platformSelected && !labelSelected) {
+    // No filters — use verified season totals
+    totalViews = DB.season.totalViews;
+    totalPosts = DB.season.totalPosts;
+
+  } else if (sponsorSelected && !platformSelected && !labelSelected) {
+    // Sponsor only — use authoritative campaign-level delivered total.
+    // Label-level sums can diverge from this due to different report exports.
+    const sp = DB.sponsors.find(s => s.name === state.sponsor);
+    totalViews = sp ? sp.delivered : 0;
+    totalPosts = filteredLabels.reduce((s, l) => s + l.posts, 0);
+
+  } else if (!sponsorSelected && platformSelected && !labelSelected) {
+    // Platform only — use authoritative platform totals
+    const p = DB.platforms.find(x => x.name === state.platform);
+    totalViews = p ? p.views : 0;
+    totalPosts = p ? p.posts : 0;
+
+  } else {
+    // Combined filters: sum from per-label data (verified from report label table)
+    const vKey = platformSelected ? PLAT_V_MAP[state.platform] : null;
+    const pKey = platformSelected ? PLAT_P_MAP[state.platform] : null;
+    filteredLabels.forEach(l => {
+      totalViews += vKey ? (l[vKey] ?? 0) : l.total;
+      totalPosts += pKey ? (l[pKey] ?? 0) : l.posts;
+    });
+  }
+
+  const avg = totalPosts > 0 ? Math.round(totalViews / totalPosts) : 0;
+  const isFiltered = sponsorSelected || platformSelected || labelSelected;
+
+  document.getElementById('kpi-views').textContent     = fmt(totalViews);
+  document.getElementById('kpi-views-sub').textContent = fmtFull(totalViews) + ' total';
+  document.getElementById('kpi-posts').textContent     = totalPosts.toLocaleString();
+  document.getElementById('kpi-posts-sub').textContent = 'sponsored posts';
+  document.getElementById('kpi-avg').textContent       = fmt(avg);
+  document.getElementById('kpi-avg-sub').textContent   = 'views per post';
+
+  // Top platform — use filtered set, sorted by views
+  const topP = getFilteredPlatforms().slice().sort((a, b) => b.views - a.views)[0];
+  document.getElementById('kpi-top-plat').textContent     = topP ? topP.name : '—';
+  document.getElementById('kpi-top-plat-sub').textContent = topP ? fmt(topP.views) + ' views' : '';
+
+  // Top label by avg views for current platform filter
+  const sortedLabels = filteredLabels.slice().sort((a, b) => labelAvgForFilter(b) - labelAvgForFilter(a));
+  const topL = sortedLabels[0];
+  document.getElementById('kpi-top-label').textContent     = topL ? topL.label : '—';
+  document.getElementById('kpi-top-label-sub').textContent = topL ? fmt(labelAvgForFilter(topL)) + ' avg/post' : '';
+
+  document.getElementById('filter-status').textContent = isFiltered
+    ? `${filteredLabels.length} label${filteredLabels.length !== 1 ? 's' : ''} · ${totalPosts.toLocaleString()} posts`
+    : '815 posts · 8 sponsors · 4 platforms';
+}
+function renderPlatformBar(filteredPlatforms) {
+  destroyChart('bar');
+  const ctx = restoreCanvas('wrap-platformBar', 'platformBarChart');
+  if (!ctx) return;
+
+  const ps = [...filteredPlatforms].sort((a, b) => b.views - a.views);
+
+  state.charts['bar'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ps.map(p => p.name),
+      datasets: [{
+        label: 'Total Views',
+        data: ps.map(p => p.views),
+        backgroundColor: ps.map(p => PLAT_COLORS[p.name] + 'CC'),
+        borderColor:     ps.map(p => PLAT_COLORS[p.name]),
+        borderWidth: 1,
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: CHART_ANIM,
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TOOLTIP_STYLE, callbacks: { label: c => ` ${fmt(c.raw)} views` } }
+      },
+      scales: {
+        x: { grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, font: { family: "'DM Sans'" } } },
+        y: { beginAtZero: true, grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+
+function renderDonut(filteredPlatforms) {
+  destroyChart('donut');
+  const ctx = restoreCanvas('wrap-donut', 'platformDonutChart');
+  if (!ctx) return;
+
+  const ps    = filteredPlatforms;
+  const total = ps.reduce((s, p) => s + p.views, 0); // FIX: computed once for safe division
+
+  state.charts['donut'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ps.map(p => p.name),
+      datasets: [{
+        data: ps.map(p => p.views),
+        backgroundColor: ps.map(p => PLAT_COLORS[p.name] + 'CC'),
+        borderColor:     ps.map(p => PLAT_COLORS[p.name]),
+        borderWidth: 2,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '68%',
+      animation: CHART_ANIM,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...TOOLTIP_STYLE,
+          callbacks: {
+            // FIX: guard against total = 0 to prevent NaN% in tooltip
+            label: c => total > 0
+              ? ` ${c.label}: ${fmt(c.raw)} (${(c.raw / total * 100).toFixed(1)}%)`
+              : ` ${c.label}: ${fmt(c.raw)}`
+          }
+        }
+      }
+    }
+  });
+
+  document.getElementById('donut-legend').innerHTML = ps.map(p =>
+    total > 0 ? `
+      <div class="pill">
+        <div class="pill-dot" style="background:${PLAT_COLORS[p.name]}"></div>
+        <strong style="color:var(--text)">${p.name}</strong>
+        <span>${(p.views / total * 100).toFixed(1)}%</span>
+      </div>` : ''
+  ).join('');
+}
+
+function renderLabelChart(filteredLabels) {
+  destroyChart('label');
+
+  // FIX: show empty state instead of blank chart when no data matches
+  if (filteredLabels.length === 0) {
+    showEmptyState('wrap-label', 'No labels match the current filters');
+    return;
+  }
+
+  const ctx = restoreCanvas('wrap-label', 'labelChart');
+  if (!ctx) return;
+
+  const sorted = filteredLabels
+    .slice()
+    .sort((a, b) => labelAvgForFilter(b) - labelAvgForFilter(a))
+    .slice(0, MAX_LABEL_COUNT); // FIX: named constant
+
+  if (state.platform === 'ALL') {
+    // Stacked horizontal bar — one dataset per platform
+    // FIX: Chart.js 4 stacking requires matching `stack` group per dataset
+    state.charts['label'] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: sorted.map(l => l.label),
+        datasets: PLAT_NAMES.map(name => ({
+          label: name,
+          data:  sorted.map(l => l[PLAT_V_MAP[name]] ?? 0),
+          backgroundColor: PLAT_COLORS[name] + 'CC',
+          borderColor:     PLAT_COLORS[name],
+          borderWidth: 0,
+          stack: 'views' // FIX: explicit stack group for correct Chart.js 4 stacking
+        }))
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        animation: CHART_ANIM,
+        plugins: {
+          legend: { labels: { color: '#8888aa', font: { family: "'DM Sans'", size: 11 }, boxWidth: 10, boxHeight: 10 } },
+          tooltip: { ...TOOLTIP_STYLE, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.raw)}` } }
+        },
+        scales: {
+          x: { stacked: true, beginAtZero: true, grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, callback: v => fmt(v) } },
+          y: { stacked: true, grid: { display: false }, ticks: { color: '#aaaacc', font: { family: "'DM Sans'", size: 12 } } }
+        }
+      }
+    });
+  } else {
+    // Single-platform bar
+    const platKey   = PLAT_KEY_MAP[state.platform];
+    const platColor = PLAT_COLORS[state.platform];
+    state.charts['label'] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: sorted.map(l => l.label),
+        datasets: [{
+          label: `Avg Views (${state.platform})`,
+          data:  sorted.map(l => {
+            const views = l[PLAT_V_MAP[state.platform]] ?? 0;
+            const posts = l[PLAT_P_MAP[state.platform]] ?? 0;
+            return posts > 0 ? Math.round(views / posts) : 0;
+          }),
+          backgroundColor: platColor + 'CC',
+          borderColor: platColor,
+          borderWidth: 1,
+          borderRadius: { topLeft: 0, topRight: 4, bottomLeft: 0, bottomRight: 4 }
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        animation: CHART_ANIM,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...TOOLTIP_STYLE, callbacks: { label: c => ` ${fmt(c.raw)} avg views` } }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, callback: v => fmt(v) } },
+          y: { grid: { display: false }, ticks: { color: '#aaaacc', font: { family: "'DM Sans'", size: 12 } } }
+        }
+      }
+    });
+  }
+}
+
+function renderWeekly() {
+  destroyChart('weekly');
+  const ctx = restoreCanvas('wrap-weekly', 'weeklyChart');
+  if (!ctx) return;
+
+  const plats  = state.platform !== 'ALL' ? [state.platform] : PLAT_NAMES;
+  // FIX: use shared PLAT_KEY_MAP constant (was re-created inline)
+  state.charts['weekly'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: DB.weekly.map(w => w.week),
+      datasets: plats.map(name => ({
+        label: name,
+        data:  DB.weekly.map(w => w[PLAT_KEY_MAP[name]] ?? 0),
+        borderColor:     PLAT_COLORS[name],
+        backgroundColor: PLAT_COLORS[name] + '20',
+        borderWidth: 2,
+        // FIX: 'stack' group makes Chart.js 4 actually stack the area fills
+        fill: 'stack',
+        stack: 'weekly',
+        tension: 0.4,
+        pointRadius: 2,
+        pointHoverRadius: 6,
+        pointBackgroundColor: PLAT_COLORS[name]
+      }))
+    },
+    options: {
+      responsive: true,
+      animation: CHART_ANIM,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#8888aa', font: { family: "'DM Sans'", size: 11 }, boxWidth: 12, boxHeight: 12 } },
+        tooltip: { ...TOOLTIP_STYLE, callbacks: { label: c => `  ${c.dataset.label}: ${fmt(c.raw)}` } }
+      },
+      scales: {
+        x: { grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, font: { family: "'DM Mono'", size: 10 } } },
+        y: { beginAtZero: true, stacked: true, grid: AXIS_STYLE.grid, ticks: { ...AXIS_STYLE.ticks, callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// FLIGHTS, TABLES (DOM renders)
+// ══════════════════════════════════════════════════════
+function renderFlights() {
+  const flights = state.sponsor !== 'ALL'
+    ? DB.campaigns.filter(c => c.sponsor === state.sponsor)
+    : DB.campaigns;
+
+  document.getElementById('flight-grid').innerHTML = flights.map(c => `
+    <div class="flight-card">
+      <div class="flight-top">
+        <div>
+          <div class="flight-sponsor" style="color:${pctColor(c.pct)}">${c.sponsor}</div>
+          <div class="flight-name">${c.flight || 'Campaign Flight'}</div>
+        </div>
+        <div class="flight-meta">
+          <div class="flight-dates">${c.dates}</div>
+          <div class="flight-revenue">${fmtMoney(c.revenue)}</div>
+        </div>
+      </div>
+      <div class="flight-delivery-row">
+        <span class="flight-delivery-label">DELIVERY</span>
+        <span class="flight-pct" style="color:${pctColor(c.pct)}">${c.pct}%</span>
+      </div>
+      <div class="flight-bar-wrap">
+        <div class="flight-bar" style="width:${flightBarPct(c.pct)}%;background:${pctColor(c.pct)}"></div>
+      </div>
+      <div class="flight-stats">
+        <span>Goal: ${fmt(c.goal)}</span>
+        <span>Delivered: ${fmt(c.delivered)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderCPV() {
+  const campaigns = state.sponsor !== 'ALL'
+    ? DB.campaigns.filter(c => c.sponsor === state.sponsor)
+    : DB.campaigns;
+
+  document.getElementById('cpv-tbody').innerHTML = campaigns.map(c => `
+    <tr>
+      <td>
+        <div class="td-primary">${c.sponsor}</div>
+        <div class="td-secondary">${c.flight || '—'} &nbsp;·&nbsp; ${c.dates}</div>
+      </td>
+      <td class="num">${fmtMoney(c.revenue)}</td>
+      <td class="num">${fmt(c.goal)}</td>
+      <td class="num">${fmt(c.delivered)}</td>
+      <td class="num" style="color:${pctColor(c.pct)}">${c.pct}%</td>
+      <td class="num">${fmtCPV(c.soldCpv)}</td>
+      <td class="num">${fmtCPV(c.delivCpv)}</td>
+      <td class="num"><span class="badge ${tierCSS(c.tier)}">${c.multiple}x</span></td>
+      <td class="num"><span class="badge ${tierCSS(c.tier)}">${tierLabel(c.tier)}</span></td>
+    </tr>`).join('');
+}
+
+function renderSponsorTable() {
+  const sponsors = state.sponsor !== 'ALL'
+    ? DB.sponsors.filter(s => s.name === state.sponsor)
+    : DB.sponsors;
+
+  document.getElementById('sponsor-tbody').innerHTML = sponsors.map(s => {
+    const color = pctColor(s.pct);
+    return `<tr>
+      <td class="td-primary">${s.name}</td>
+      <td class="num">${fmtMoney(s.revenue)}</td>
+      <td class="num">${fmt(s.goal)}</td>
+      <td class="num">${fmt(s.delivered)}</td>
+      <td>
+        <div class="delivery-cell">
+          <div class="delivery-bg">
+            <div class="delivery-fill" style="width:${delivBarPct(s.pct)}%;background:${color}"></div>
+          </div>
+          <span class="delivery-pct" style="color:${color}">${s.pct}%</span>
+        </div>
+      </td>
+      <td class="num">${fmtCPV(s.soldCpv)}</td>
+      <td class="num">${fmtCPV(s.delivCpv)}</td>
+      <td class="num"><span class="badge ${tierCSS(s.multiple)}">${s.multiple}x</span></td>
+      <td class="num" style="color:var(--text2)">${s.topLabel}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// MASTER UPDATE
+// ══════════════════════════════════════════════════════
+function updateDashboard() {
+  // FIX: single source of truth — write to state object, not scattered globals
+  state.sponsor  = document.getElementById('filter-sponsor').value;
+  state.platform = document.getElementById('filter-platform').value;
+  state.label    = document.getElementById('filter-label').value;
+
+  const filteredLabels    = getFilteredLabels();
+  const filteredPlatforms = getFilteredPlatforms();
+
+  updateKPIs(filteredLabels);
+  renderPlatformBar(filteredPlatforms);
+  renderDonut(filteredPlatforms);
+  renderLabelChart(filteredLabels);
+  renderWeekly();
+  renderFlights();
+  renderCPV();
+  renderSponsorTable();
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+Chart.defaults.color            = '#8888aa';
+Chart.defaults.font.family      = "'DM Sans', sans-serif";
+
+document.getElementById('filter-sponsor').addEventListener('change',  updateDashboard);
+document.getElementById('filter-platform').addEventListener('change', updateDashboard);
+document.getElementById('filter-label').addEventListener('change',    updateDashboard);
+document.getElementById('btn-reset').addEventListener('click', () => {
+  ['filter-sponsor', 'filter-platform', 'filter-label'].forEach(id => {
+    document.getElementById(id).value = 'ALL';
+  });
+  updateDashboard();
+});
+
+setupFilters();
+updateDashboard();
+</script>
+</body>
+</html>
